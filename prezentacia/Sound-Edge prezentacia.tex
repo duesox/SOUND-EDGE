@@ -1,0 +1,322 @@
+% Prezentacia projektu SOUND-EDGE - minimalisticka verzia (v2), text na prednes je v poznamky_v2.tex
+% Preklad: pdfLaTeX (2x)
+
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[slovak]{babel}
+\usepackage[sfdefault,scaled=.92]{FiraSans}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+
+\usetheme[progressbar=none,block=fill,sectionpage=none]{metropolis}
+
+% --- farby sablony -------------------------------------------------------
+\definecolor{seNavy}{HTML}{1F3B57}
+\definecolor{seOrange}{HTML}{E07A2E}
+\definecolor{seBg}{HTML}{F4F7FB}
+\definecolor{seText}{HTML}{23313F}
+\definecolor{seGreen}{HTML}{3C8D5A}
+
+\setbeamercolor{normal text}{fg=seText,bg=seBg}
+\setbeamercolor{background canvas}{bg=seBg}
+\setbeamercolor{frametitle}{fg=white,bg=seNavy}
+\setbeamercolor{alerted text}{fg=seOrange}
+\setbeamercolor{example text}{fg=seGreen}
+\setbeamercolor{progress bar}{fg=seOrange,bg=seNavy!60}
+\setbeamercolor{title separator}{fg=seOrange}
+\setbeamercolor{block title}{fg=white,bg=seNavy}
+\setbeamercolor{block body}{fg=seText,bg=white}
+\setbeamercolor{block title alerted}{fg=white,bg=seOrange}
+\setbeamercolor{block body alerted}{fg=seText,bg=white}
+\setbeamercolor{block title example}{fg=white,bg=seGreen}
+\setbeamercolor{block body example}{fg=seText,bg=white}
+\setbeamercolor{itemize item}{fg=seOrange}
+\setbeamercolor{itemize subitem}{fg=seOrange}
+\setbeamercolor{enumerate item}{fg=seOrange}
+\setbeamercolor{description item}{fg=seNavy}
+\setbeamerfont{description item}{series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize}
+\setbeamertemplate{itemize item}{\small$\blacktriangleright$}
+
+% --- pata s menom prezentujuceho -----------------------------------------
+\newcommand{\presenter}{}
+\newcommand{\setpresenter}[1]{\renewcommand{\presenter}{#1}}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=3.2ex,dp=1.4ex,leftskip=1.2em,rightskip=1.2em]{footline}%
+    \usebeamerfont{page number in head/foot}%
+    \textcolor{seNavy}{\textbf{SOUND-EDGE}}%
+    \ifx\presenter\empty\else\textcolor{seText!70}{\quad·\quad\presenter}\fi
+    \hfill\textcolor{seText!70}{\insertframenumber\,/\,\inserttotalframenumber}%
+  \end{beamercolorbox}}
+
+% --- tema casti ako maly nadpis nad nazvom kazdej snimky -------------------
+\newcommand{\temaname}{}
+\newcommand{\tema}[1]{\renewcommand{\temaname}{#1}}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=1.1em,rightskip=1.1em]{frametitle}%
+    \vskip 7pt
+    \ifx\temaname\empty\else
+      {\usebeamerfont{frametitle}\footnotesize\color{seOrange}\MakeUppercase{\temaname}\par}%
+      \vskip -1pt
+    \fi
+    {\usebeamerfont{frametitle}\insertframetitle\par}%
+    \vskip 6pt
+  \end{beamercolorbox}}
+
+\newcommand{\zdroj}[1]{\par\vfill\hfill{\scriptsize\color{seText!65}#1}}
+
+% --- titulna snimka ------------------------------------------------------
+\title{SOUND-EDGE}
+\subtitle{Akustická prediktívna údržba priemyselných zariadení\\pomocou okrajového strojového učenia a IoT}
+\author{Gabriela Tovarňáková \quad Pavel Ustimenko \quad Ján Vargovčík}
+\institute{Fakulta informatiky a informačných technológií STU v Bratislave}
+\date{Metódy inžinierskej práce \quad·\quad 2026/2027 \quad·\quad vedenie: Ing. Ivan Kapustík}
+
+\begin{document}
+
+{\setbeamercolor{background canvas}{bg=seNavy}
+ \setbeamercolor{normal text}{fg=white}
+ \setbeamercolor{title}{fg=white}
+ \setbeamercolor{subtitle}{fg=white!85}
+ \setbeamercolor{author}{fg=white}
+ \setbeamercolor{institute}{fg=white!75}
+ \setbeamercolor{date}{fg=white!75}
+ \usebeamercolor[fg]{normal text}
+ \begin{frame}[plain,noframenumbering]
+   \titlepage
+ \end{frame}}
+
+% --- stavebne prvky minimalistickej verzie ---------------------------------
+% Velky udaj s kratkym popisom: \velke{udaj}{popis}
+\newcommand{\velke}[2]{%
+  \begin{minipage}[t]{0.3\textwidth}
+    \centering
+    {\fontsize{22}{24}\selectfont\bfseries\color{seOrange}#1}\par\smallskip
+    {\small #2}
+  \end{minipage}}
+% Hlavna myslienka snimky dole: \pointa{text}
+\newcommand{\pointa}[1]{\par\vfill\centering{\large\bfseries\color{seNavy}#1}\par\vspace{2mm}}
+\tikzset{
+  krabica/.style={draw=seNavy, fill=white, rounded corners=4pt, line width=0.8pt,
+                  text width=2.3cm, minimum height=1.4cm, align=center, font=\small,
+                  execute at begin node={\hyphenpenalty=10000\relax}},
+  oranz/.style={krabica, fill=seOrange!15, draw=seOrange},
+  sipka/.style={-{Stealth[length=2.5mm]}, line width=1pt, seNavy}}
+
+% =========================================================================
+\begin{frame}{Obsah}
+  \vspace{4mm}
+  \renewcommand{\arraystretch}{1.6}
+  \large
+  \begin{tabularx}{\textwidth}{@{}c X l@{}}
+    \textcolor{seOrange}{\textbf{1}} & Problém & Gabriela \\
+    \textcolor{seOrange}{\textbf{2}} & Čo je známe a výskumné otázky & Pavel \\
+    \textcolor{seOrange}{\textbf{3}} & Návrh riešenia & Ján \\
+    \textcolor{seOrange}{\textbf{4}} & Realizácia a prínosy & Gabriela \\
+  \end{tabularx}
+\end{frame}
+
+% =========================================================================
+\setpresenter{Gabriela Tovarňáková}
+\tema{Problém}
+
+\begin{frame}{Stroj varuje, nikto nepočúva}
+  \vspace{6mm}
+  \centering
+  \velke{po poruche}{oprava až počas odstávky}\hfill
+  \velke{naslepo}{výmena v pevných intervaloch}\hfill
+  \velke{3,46 GB}{surových dát za deň z~1~senzora do cloudu}
+  \pointa{Cieľ: údržba podľa aktuálneho stavu stroja \cite{njor}}
+\end{frame}
+
+% =========================================================================
+\setpresenter{Pavel Ustimenko}
+\tema{Čo je známe a výskumné otázky}
+
+\begin{frame}{Dáta}
+  \vspace{6mm}
+  \centering
+  \velke{NASA IMS}{vibrácie\\ložiská až do zlyhania \cite{nasa}}\hfill
+  \velke{MIMII}{zvuk\\stroje v hlučnej prevádzke \cite{mimii}}\hfill
+  \velke{ToyADMOS}{zvuk\\modely strojov \cite{toyadmos}}
+  \pointa{Hodnotenie: AUC \quad (1 = dokonale, \ 0,5 = náhoda) \cite{dcase}}
+\end{frame}
+
+\begin{frame}{Detekcia anomálií}
+  \vspace{8mm}
+  \centering
+  \begin{tikzpicture}[node distance=0.6cm]
+    \node[krabica] (a) {\textbf{zdravý stroj}\\učenie};
+    \node[krabica, right=of a] (b) {\textbf{autoenkodér}\\rekonštrukcia};
+    \node[krabica, right=of b] (c) {\textbf{chyba}\\= skóre};
+    \node[oranz, right=of c] (d) {\textbf{skóre > prah}\\anomália};
+    \draw[sipka] (a) -- (b);
+    \draw[sipka] (b) -- (c);
+    \draw[sipka] (c) -- (d);
+  \end{tikzpicture}
+  \pointa{8-bitová kvantizácia $\Rightarrow$ model asi 4$\times$ menší \cite{jacob}}
+\end{frame}
+
+\begin{frame}{Medzera a cieľ}
+  \vspace{6mm}
+  \large
+  \begin{itemize}
+    \item vibrácie a zvuk sa skúmajú \textbf{oddelene} \cite{lei,dcase}
+    \medskip
+    \item uvádza sa \textbf{presnosť}, nie pamäť a čas \cite{njor,mlperf}
+  \end{itemize}
+  \pointa{Cieľ: detekcia porúch priamo na mikrokontroléri}
+\end{frame}
+
+\begin{frame}{Výskumné otázky}
+  \vspace{3mm}
+  \renewcommand{\arraystretch}{1.55}
+  \begin{tabularx}{\textwidth}{@{}l X l@{}}
+    \toprule
+    & \textbf{Otázka} & \textbf{Hypotéza} \\
+    \midrule
+    \textbf{VO1} & Zníži 8-bitová kvantizácia úspešnosť? & \textcolor{seOrange}{najviac o 2~p.\,b.} \\
+    \textbf{VO2} & Prekoná malý model referenciu DCASE? & \textcolor{seOrange}{o 10~p.\,b. AUC} \\
+    \textbf{VO3} & Zachytí opotrebenie skôr ako prah na RMS? & \textcolor{seOrange}{áno} \\
+    \textbf{VO4} & Úspešnosť × pamäť × čas × prenos dát? & \textcolor{seOrange}{kompromis} \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+% =========================================================================
+\setpresenter{Ján Vargovčík}
+\tema{Návrh riešenia}
+
+\begin{frame}{Architektúra}
+  \centering
+  \includegraphics[height=0.72\textheight]{architektura.png}
+  \zdroj{Diagram: UMLet (architektura.uxf)}
+\end{frame}
+
+\begin{frame}{Príklad: čerpadlo}
+  \vspace{8mm}
+  \centering
+  \begin{tikzpicture}[node distance=0.35cm, krabica/.append style={text width=2.05cm}]
+    \node[krabica] (a) {\textbf{inštalácia}\\na kryt};
+    \node[krabica, right=of a] (b) {\textbf{7 dní}\\nastavenie prahu};
+    \node[krabica, right=of b] (c) {\textbf{každú 1 s}\\skóre};
+    \node[krabica, right=of c] (d) {\textbf{každú 1 min}\\správa 64 B};
+    \node[oranz, right=of d] (e) {\textbf{5 min nad prahom}\\upozornenie};
+    \draw[sipka] (a) -- (b);
+    \draw[sipka] (b) -- (c);
+    \draw[sipka] (c) -- (d);
+    \draw[sipka] (d) -- (e);
+  \end{tikzpicture}
+  \pointa{Overiteľné na nahrávkach čerpadiel z MIMII \cite{mimii}}
+\end{frame}
+
+\begin{frame}{Merateľné ciele}
+  \vspace{4mm}
+  \centering
+  \velke{+10~p.\,b.}{AUC oproti DCASE}\hfill
+  \velke{$\le$\,2~p.\,b.}{pokles po kvantizácii}\hfill
+  \velke{skôr}{než prah na RMS}\par\bigskip\bigskip
+  \velke{$\le$\,200 kB}{veľkosť modelu}\hfill
+  \velke{$\le$\,200 ms}{na 1 s signálu}\hfill
+  \velke{$\ge$\,99,9 \%}{menej prenášaných dát}
+\end{frame}
+
+\begin{frame}{Úspora dát}
+  \vspace{2mm}
+  \[ \eta = 1 - \frac{m \cdot k}{f_s \cdot b \cdot T} \]
+  \centering
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}l r r c@{}}
+    \toprule
+    \textbf{Správa (64 B)} & \textbf{Odoslané za deň} & $\boldsymbol{\eta}$ & \textbf{Cieľ 99,9 \%} \\
+    \midrule
+    raz za minútu   & 92 kB  & 99,997 \% & \textcolor{seGreen}{áno} \\
+    raz za sekundu  & 5,5 MB & 99,840 \% & \textcolor{seOrange}{nie} \\
+    každých 10 ms   & 553 MB & 84,000 \% & \textcolor{seOrange}{nie} \\
+    \bottomrule
+  \end{tabular}
+  \zdroj{Vibrácie 20 kHz, 2 B na vzorku, surové dáta 3,46 GB za deň. Tabuľka: MS Excel (uspora\_dat.xlsx)}
+\end{frame}
+
+% =========================================================================
+\setpresenter{Gabriela Tovarňáková}
+\tema{Realizácia a prínosy}
+
+\begin{frame}{Harmonogram a rozpočet}
+  \vspace{6mm}
+  \centering
+  \begin{tikzpicture}[node distance=0.6cm]
+    \node[krabica] (a) {\textbf{2027/28}\\návrh a dáta};
+    \node[krabica, right=of a] (b) {\textbf{2028/29}\\modely a kvantizácia};
+    \node[krabica, right=of b] (c) {\textbf{2029/30}\\simulačné overenie};
+    \draw[sipka] (a) -- (b);
+    \draw[sipka] (b) -- (c);
+  \end{tikzpicture}
+  \par\vfill
+  {\fontsize{30}{32}\selectfont\bfseries\color{seOrange}52 500 €}\par\smallskip
+  {\color{seText!75}z APVV \quad·\quad 1 200 hodín \quad·\quad bez spolufinancovania}
+  \vfill
+\end{frame}
+
+\begin{frame}{Prínosy a obmedzenia}
+  \vspace{4mm}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      {\large\bfseries\color{seGreen}Prínosy}\par\medskip
+      \begin{itemize}
+        \item odpovede na VO1--VO4
+        \item porovnanie aj podľa pamäte a času
+        \item metodika pre prototyp (TRL 3)
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      {\large\bfseries\color{seOrange}Obmedzenia}\par\medskip
+      \begin{itemize}
+        \item iba simulácia, nie fyzický čip
+        \item zvuk a vibrácie z rôznych strojov
+        \item verejné dáta, nie vlastné merania
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+{\setbeamercolor{background canvas}{bg=seNavy}
+ \setbeamercolor{normal text}{fg=white}
+ \usebeamercolor[fg]{normal text}
+ \begin{frame}[plain,noframenumbering]
+   \vfill
+   {\color{seOrange}\rule{3em}{2pt}}\par\medskip
+   {\fontsize{26}{28}\selectfont\bfseries Počúvame stroje skôr,\\než sa pokazia.}\par\bigskip
+   {\Large Ďakujeme. Otázky?}
+   \vfill
+ \end{frame}}
+
+\tema{}
+\setpresenter{}
+\setbeamertemplate{bibliography item}[text]
+\setbeamerfont{bibliography item}{size=\scriptsize}
+\setbeamerfont{bibliography entry author}{size=\scriptsize}
+\setbeamerfont{bibliography entry title}{size=\scriptsize}
+\setbeamerfont{bibliography entry location}{size=\scriptsize}
+\setbeamerfont{bibliography entry note}{size=\scriptsize}
+\begin{frame}{Použité zdroje}
+  \scriptsize
+  \begin{thebibliography}{10}
+    \bibitem{njor} E. Njor, M. A. Hasanpour, J. Madsen, X. Fafoutis. A Holistic Review of the TinyML Stack for Predictive Maintenance. \emph{IEEE Access}, 12, 2024.
+    \bibitem{lei} Y. Lei a kol. Applications of machine learning to machine fault diagnosis: A review and roadmap. \emph{Mechanical Systems and Signal Processing}, 138, 2020.
+    \bibitem{nasa} J. Lee, H. Qiu, G. Yu, J. Lin. Bearing Data Set. NASA Prognostics Data Repository, 2007.
+    \bibitem{mimii} H. Purohit a kol. MIMII Dataset: Sound Dataset for Malfunctioning Industrial Machine Investigation and Inspection. \emph{DCASE 2019 Workshop}, 2019.
+    \bibitem{toyadmos} Y. Koizumi a kol. ToyADMOS: A Dataset of Miniature-Machine Operating Sounds for Anomalous Sound Detection. \emph{IEEE WASPAA}, 2019.
+    \bibitem{dcase} Y. Koizumi a kol. Description and Discussion on DCASE2020 Challenge Task2. \emph{DCASE 2020 Workshop}, 2020.
+    \bibitem{jacob} B. Jacob a kol. Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference. \emph{CVPR}, 2018.
+    \bibitem{mlperf} C. Banbury a kol. MLPerf Tiny Benchmark. \emph{NeurIPS Datasets and Benchmarks}, 2021.
+  \end{thebibliography}
+\end{frame}
+
+\end{document}
