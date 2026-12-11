@@ -6,6 +6,7 @@
 %\usepackage[T1]{fontenc}
 \usepackage[IL2]{fontenc} % lepšia sadzba písmena Ľ než v T1
 \usepackage[utf8]{inputenc}
+\usepackage{lmodern} % vektorové písmo (ostré aj pri priblížení PDF)
 \usepackage{graphicx}
 \usepackage{url} % príkaz \url na formátovanie URL
 \usepackage{booktabs} % krajšie tabuľky
@@ -181,14 +182,15 @@ Modely budeme trénovať a vyhodnocovať na datasetoch NASA IMS, MIMII a ToyADMO
 AUC detekcie (MIMII, ToyADMOS) & o 10 p.\,b. vyššia ako referencia DCASE & postup súťaže DCASE 2020 \\
 Pokles AUC po kvantizácii & najviac 2 p.\,b. & pôvodný vs. kvantizovaný model \\
 Včasnosť detekcie (NASA IMS) & skôr ako prah na RMS & prvé trvalé prekročenie prahu \\
-Veľkosť modelu & do 200 kB & údaje z prekladu modelu \\
+Veľkosť modelu (flash) & do 200 kB & údaje z prekladu modelu \\
+Potrebná operačná pamäť (SRAM) & do 64 kB & údaje z prekladu modelu \\
 Čas spracovania 1 s signálu & do 200 ms & emulácia mikrokontroléra \\
 Úspora prenášaných dát & aspoň 99,9 \% & vzťah (\ref{eq:redukcia}) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Hranica 200~kB ponecháva v pamäti bežného mikrokontroléra miesto aj pre program a vyrovnávacie pamäte signálu a čas 200~ms na sekundu signálu znamená päťnásobnú rezervu oproti spracovaniu v reálnom čase. Úsporu prenášaných dát vyjadríme ako
+Hranice 200~kB pre model v pamäti flash a 64~kB operačnej pamäte ponechávajú v bežnom mikrokontroléri triedy Cortex-M4, ktorý má zvyčajne 128 až 256~kB SRAM, miesto aj pre program a vyrovnávacie pamäte signálu. Čas 200~ms na sekundu signálu znamená päťnásobnú rezervu oproti spracovaniu v reálnom čase. Úsporu prenášaných dát vyjadríme ako
 \begin{equation}
 \eta = 1 - \frac{m \cdot k}{f_s \cdot b \cdot T},
 \label{eq:redukcia}

@@ -1,7 +1,23 @@
+% ---------------------------------------------------------------------------
+% Bibliografia článku SOUND-EDGE.
+% Záznamy sú prevzaté z oficiálnych citácií v priečinku citacie/ (stránky
+% vydavateľov). Kľúče (prvý údaj po zátvorke) zostali pôvodné, aby sa nemuseli
+% meniť odkazy \cite v texte; pôvodný kľúč vydavateľa je uvedený v komentári.
+% Úpravy oproti oficiálnym záznamom:
+%  - skratky a vlastné mená v názvoch sú v zložených zátvorkách (napr. {MIMII}),
+%    aby ich BibTeX neprepísal na malé písmená,
+%  - MLPerf Tiny: veľké začiatočné písmená štyroch autorov (v exporte NeurIPS malé),
+%  - Zhang (Sensors): doplnené PAGES = {425}, lebo štýl plain pole ARTICLE-NUMBER nevypisuje.
+%
+% Číslovanie v článku určuje štýl plain (abecedne podľa autorov), nie poradie
+% záznamov v tomto súbore.
+% ---------------------------------------------------------------------------
+
+% hlavný zdroj -- citacie/kombinovane.txt (kľúč 10781407)
 @ARTICLE{10781407,
   author={Njor, Emil and Hasanpour, Mohammad Amin and Madsen, Jan and Fafoutis, Xenofon},
-  journal={IEEE Access}, 
-  title={A Holistic Review of the TinyML Stack for Predictive Maintenance}, 
+  journal={IEEE Access},
+  title={A Holistic Review of the {TinyML} Stack for Predictive Maintenance},
   year={2024},
   volume={12},
   number={},
@@ -10,6 +26,62 @@
   doi={10.1109/ACCESS.2024.3512860},
   note    = {Dostupné v databáze IEEE Xplore}}
 
+% citacie/S0888327019308088.bib (kľúč LEI2020106587)
+@article{lei2020,
+title = {Applications of machine learning to machine fault diagnosis: A review and roadmap},
+journal = {Mechanical Systems and Signal Processing},
+volume = {138},
+pages = {106587},
+year = {2020},
+issn = {0888-3270},
+doi = {https://doi.org/10.1016/j.ymssp.2019.106587},
+url = {https://www.sciencedirect.com/science/article/pii/S0888327019308088},
+author = {Yaguo Lei and Bin Yang and Xinwei Jiang and Feng Jia and Naipeng Li and Asoke K. Nandi},
+keywords = {Machines, Intelligent fault diagnosis, Machine learning, Deep learning, Transfer learning, Review and roadmap},
+abstract = {Intelligent fault diagnosis (IFD) refers to applications of machine learning theories to machine fault diagnosis. This is a promising way to release the contribution from human labor and automatically recognize the health states of machines, thus it has attracted much attention in the last two or three decades. Although IFD has achieved a considerable number of successes, a review still leaves a blank space to systematically cover the development of IFD from the cradle to the bloom, and rarely provides potential guidelines for the future development. To bridge the gap, this article presents a review and roadmap to systematically cover the development of IFD following the progress of machine learning theories and offer a future perspective. In the past, traditional machine learning theories began to weak the contribution of human labor and brought the era of artificial intelligence to machine fault diagnosis. Over the recent years, the advent of deep learning theories has reformed IFD in further releasing the artificial assistance since the 2010s, which encourages to construct an end-to-end diagnosis procedure. It means to directly bridge the relationship between the increasingly-grown monitoring data and the health states of machines. In the future, transfer learning theories attempt to use the diagnosis knowledge from one or multiple diagnosis tasks to other related ones, which prospectively overcomes the obstacles in applications of IFD to engineering scenarios. Finally, the roadmap of IFD is pictured to show potential research trends when combined with the challenges in this field.}
+}
+
+% citacie/kombinovane.txt (kľúč 7488250)
+@ARTICLE{shi2016edge,
+  author={Shi, Weisong and Cao, Jie and Zhang, Quan and Li, Youhuizi and Xu, Lanyu},
+  journal={IEEE Internet of Things Journal},
+  title={Edge Computing: Vision and Challenges},
+  year={2016},
+  volume={3},
+  number={5},
+  pages={637-646},
+  keywords={Cloud computing;Internet of things;Bandwidth;Time factors;Mobile handsets;Data privacy;Smart homes;Edge computing;Internet of Things (IoT);smart home and city},
+  doi={10.1109/JIOT.2016.2579198}}
+
+% citacie/S0888327010002530.bib (kľúč RANDALL2011485)
+@article{randall2011,
+title = {Rolling element bearing diagnostics—A tutorial},
+journal = {Mechanical Systems and Signal Processing},
+volume = {25},
+number = {2},
+pages = {485-520},
+year = {2011},
+issn = {0888-3270},
+doi = {https://doi.org/10.1016/j.ymssp.2010.07.017},
+url = {https://www.sciencedirect.com/science/article/pii/S0888327010002530},
+author = {Robert B. Randall and Jérôme Antoni},
+keywords = {Rolling element bearings, Diagnostics, Cyclostationarity, Spectral kurtosis, Minimum entropy deconvolution, Envelope analysis},
+abstract = {This tutorial is intended to guide the reader in the diagnostic analysis of acceleration signals from rolling element bearings, in particular in the presence of strong masking signals from other machine components such as gears. Rather than being a review of all the current literature on bearing diagnostics, its purpose is to explain the background for a very powerful procedure which is successful in the majority of cases. The latter contention is illustrated by the application to a number of very different case histories, from very low speed to very high speed machines. The specific characteristics of rolling element bearing signals are explained in great detail, in particular the fact that they are not periodic, but stochastic, a fact which allows them to be separated from deterministic signals such as from gears. They can be modelled as cyclostationary for some purposes, but are in fact not strictly cyclostationary (at least for localised defects) so the term pseudo-cyclostationary has been coined. An appendix on cyclostationarity is included. A number of techniques are described for the separation, of which the discrete/random separation (DRS) method is usually most efficient. This sometimes requires the effects of small speed fluctuations to be removed in advance, which can be achieved by order tracking, and so this topic is also amplified in an appendix. Signals from localised faults in bearings are impulsive, at least at the source, so techniques are described to identify the frequency bands in which this impulsivity is most marked, using spectral kurtosis. For very high speed bearings, the impulse responses elicited by the sharp impacts in the bearings may have a comparable length to their separation, and the minimum entropy deconvolution technique may be found useful to remove the smearing effects of the (unknown) transmission path. The final diagnosis is based on “envelope analysis” of the optimally filtered signal, but despite the fact that this technique has been used for 40 years in analogue form, the advantages of more recent digital implementations are explained.}
+}
+
+% citacie/kombinovane.txt (kľúč Koizumi2020)
+@inproceedings{koizumi2020dcase,
+    author = "Koizumi, Yuma and Kawaguchi, Yohei and Imoto, Keisuke and Nakamura, Toshiki and Nikaido, Yuki and Tanabe, Ryo and Purohit, Harsh and Suefusa, Kaori and Endo, Takashi and Yasuda, Masahiro and Harada, Noboru",
+    title = "Description and Discussion on {DCASE2020} Challenge Task2: Unsupervised Anomalous Sound Detection for Machine Condition Monitoring",
+    booktitle = "Proceedings of the Detection and Classification of Acoustic Scenes and Events 2020 Workshop (DCASE2020)",
+    address = "Tokyo, Japan",
+    month = "November",
+    year = "2020",
+    pages = "81--85",
+    abstract = "In this paper, we present the task description and discuss the results of the DCASE 2020 Challenge Task 2: Unsupervised Detection of Anomalous Sounds for Machine Condition Monitoring. The goal of anomalous sound detection (ASD) is to identify whether the sound emitted from a target machine is normal or anomalous. The main challenge of this task is to detect unknown anomalous sounds under the condition that only normal sound samples have been provided as training data. We have designed this challenge as the first benchmark of ASD research, which includes a large-scale dataset, evaluation metrics, and a simple baseline system. We received 117 submissions from 40 teams, and several novel approaches have been developed as a result of this challenge. On the basis of the analysis of the evaluation results, we discuss two new approaches and their problems."
+}
+
+% dataset -- pôvodný záznam z predchádzajúcej verzie (oficiálny BibTeX nie je k dispozícii)
 @misc{NASA:Bearing,
   author       = {Lee, J. and Qiu, H. and Yu, G. and Lin, J.},
   title        = {{Bearing Data Set}},
@@ -18,195 +90,195 @@
   note         = {Dostupné online: \url{https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/}}
 }
 
-% ---------------------------------------------------------------------------
-% Nové zdroje (predbežná verzia). Odporúčame nahradiť BibTeXom priamo
-% zo stránky vydavateľa a ponechať pritom kľúč (prvý údaj po zátvorke).
-% ---------------------------------------------------------------------------
+% citacie/kombinovane.txt (kľúč 8578384)
+@INPROCEEDINGS{jacob2018,
+  author={Jacob, Benoit and Kligys, Skirmantas and Chen, Bo and Zhu, Menglong and Tang, Matthew and Howard, Andrew and Adam, Hartwig and Kalenichenko, Dmitry},
+  booktitle={2018 IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  title={Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference},
+  year={2018},
+  volume={},
+  number={},
+  pages={2704-2713},
+  keywords={Quantization (signal);Training;Arrays;Computational modeling;Hardware;Neural networks},
+  doi={10.1109/CVPR.2018.00286}}
 
-@article{serradilla2022,
-  author  = {Serradilla, Oscar and Zugasti, Ekhi and Rodriguez, Jon and Zurutuza, Urko},
-  title   = {Deep learning models for predictive maintenance: a survey, comparison, challenges and prospects},
-  journal = {Applied Intelligence},
-  year    = {2022},
-  volume  = {52},
-  pages   = {10934--10964},
-  doi     = {10.1007/s10489-021-03004-y}
-}
-
-@article{lei2020,
-  author  = {Lei, Yaguo and Yang, Bin and Jiang, Xinwei and Jia, Feng and Li, Naipeng and Nandi, Asoke K.},
-  title   = {Applications of machine learning to machine fault diagnosis: A review and roadmap},
-  journal = {Mechanical Systems and Signal Processing},
-  year    = {2020},
-  volume  = {138},
-  pages   = {106587},
-  doi     = {10.1016/j.ymssp.2019.106587}
-}
-
-@article{shi2016edge,
-  author  = {Shi, Weisong and Cao, Jie and Zhang, Quan and Li, Youhuizi and Xu, Lanyu},
-  title   = {Edge Computing: Vision and Challenges},
-  journal = {IEEE Internet of Things Journal},
-  year    = {2016},
-  volume  = {3},
-  number  = {5},
-  pages   = {637--646},
-  doi     = {10.1109/JIOT.2016.2579198}
-}
-
-@article{sanchez2020tinyml,
-  author  = {Sanchez-Iborra, Ramon and Skarmeta, Antonio F.},
-  title   = {TinyML-Enabled Frugal Smart Objects: Challenges and Opportunities},
-  journal = {IEEE Circuits and Systems Magazine},
-  year    = {2020},
-  volume  = {20},
-  number  = {3},
-  pages   = {4--18},
-  doi     = {10.1109/MCAS.2020.3005467}
-}
-
-@article{randall2011,
-  author  = {Randall, Robert B. and Antoni, J{\'e}r{\^o}me},
-  title   = {Rolling element bearing diagnostics -- A tutorial},
-  journal = {Mechanical Systems and Signal Processing},
-  year    = {2011},
-  volume  = {25},
-  number  = {2},
-  pages   = {485--520},
-  doi     = {10.1016/j.ymssp.2010.07.017}
-}
-
-@article{qiu2006,
-  author  = {Qiu, Hai and Lee, Jay and Lin, Jing and Yu, Gang},
-  title   = {Wavelet filter-based weak signature detection method and its application on rolling element bearing prognostics},
-  journal = {Journal of Sound and Vibration},
-  year    = {2006},
-  volume  = {289},
-  number  = {4--5},
-  pages   = {1066--1090},
-  doi     = {10.1016/j.jsv.2005.03.007}
-}
-
-@article{albarbar2008,
-  author  = {Albarbar, Alhussein and Mekid, Samir and Starr, Andrew and Pietruszkiewicz, Robert},
-  title   = {Suitability of {MEMS} Accelerometers for Condition Monitoring: An experimental study},
-  journal = {Sensors},
-  year    = {2008},
-  volume  = {8},
-  number  = {2},
-  pages   = {784--799},
-  doi     = {10.3390/s8020784}
-}
-
-@article{smith2015cwru,
-  author  = {Smith, Wade A. and Randall, Robert B.},
-  title   = {Rolling element bearing diagnostics using the {Case Western Reserve University} data: A benchmark study},
-  journal = {Mechanical Systems and Signal Processing},
-  year    = {2015},
-  volume  = {64--65},
-  pages   = {100--131},
-  doi     = {10.1016/j.ymssp.2015.04.021}
-}
-
-@article{hendriks2022,
-  author  = {Hendriks, Jacob and Dumond, Patrick and Knox, D. A.},
-  title   = {Towards better benchmarking using the {CWRU} bearing fault dataset},
-  journal = {Mechanical Systems and Signal Processing},
-  year    = {2022},
-  volume  = {169},
-  pages   = {108732},
-  doi     = {10.1016/j.ymssp.2021.108732}
-}
-
-
-
-@inproceedings{purohit2019mimii,
-  author    = {Purohit, Harsh and Tanabe, Ryo and Ichige, Kenji and Endo, Takashi and Nikaido, Yuki and Suefusa, Kaori and Kawaguchi, Yohei},
-  title     = {{MIMII} Dataset: Sound Dataset for Malfunctioning Industrial Machine Investigation and Inspection},
-  booktitle = {Proceedings of the Detection and Classification of Acoustic Scenes and Events 2019 Workshop (DCASE2019)},
-  year      = {2019},
-  pages     = {209--213}
-}
-
-@inproceedings{koizumi2019toyadmos,
-  author    = {Koizumi, Yuma and Saito, Shoichiro and Uematsu, Hisashi and Harada, Noboru and Imoto, Keisuke},
-  title     = {{ToyADMOS}: A Dataset of Miniature-Machine Operating Sounds for Anomalous Sound Detection},
-  booktitle = {2019 IEEE Workshop on Applications of Signal Processing to Audio and Acoustics (WASPAA)},
-  year      = {2019},
-  pages     = {313--317},
-  doi       = {10.1109/WASPAA.2019.8937164}
-}
-
-@inproceedings{koizumi2020dcase,
-  author    = {Koizumi, Yuma and Kawaguchi, Yohei and Imoto, Keisuke and Nakamura, Toshiki and Nikaido, Yuki and Tanabe, Ryo and Purohit, Harsh and Suefusa, Kaori and Endo, Takashi and Yasuda, Masahiro and Harada, Noboru},
-  title     = {Description and Discussion on {DCASE2020} Challenge Task2: Unsupervised Anomalous Sound Detection for Machine Condition Monitoring},
-  booktitle = {Proceedings of the Detection and Classification of Acoustic Scenes and Events 2020 Workshop (DCASE2020)},
-  year      = {2020},
-  pages     = {81--85}
-}
-
-@article{zhang2017wdcnn,
-  author  = {Zhang, Wei and Peng, Gaoliang and Li, Chuanhao and Chen, Yuanhang and Zhang, Zhujun},
-  title   = {A New Deep Learning Model for Fault Diagnosis with Good Anti-Noise and Domain Adaptation Ability on Raw Vibration Signals},
-  journal = {Sensors},
-  year    = {2017},
-  volume  = {17},
-  number  = {2},
-  pages   = {425},
-  doi     = {10.3390/s17020425}
-}
-
-@article{chandola2009,
-  author  = {Chandola, Varun and Banerjee, Arindam and Kumar, Vipin},
-  title   = {Anomaly detection: A survey},
-  journal = {ACM Computing Surveys},
-  year    = {2009},
-  volume  = {41},
-  number  = {3},
-  pages   = {15:1--15:58},
-  doi     = {10.1145/1541880.1541882}
-}
-
-@inproceedings{david2021tflm,
-  author    = {David, Robert and Duke, Jared and Jain, Advait and Janapa Reddi, Vijay and Jeffries, Nat and Li, Jian and Kreeger, Nick and Nappier, Ian and Natraj, Meghna and Wang, Tiezhen and Warden, Pete and Rhodes, Rocky},
-  title     = {{TensorFlow Lite Micro}: Embedded Machine Learning for {TinyML} Systems},
-  booktitle = {Proceedings of Machine Learning and Systems (MLSys)},
-  year      = {2021},
-  volume    = {3},
-  pages     = {800--811}
-}
-
-@inproceedings{jacob2018,
-  author    = {Jacob, Benoit and Kligys, Skirmantas and Chen, Bo and Zhu, Menglong and Tang, Matthew and Howard, Andrew and Adam, Hartwig and Kalenichenko, Dmitry},
-  title     = {Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference},
-  booktitle = {2018 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
-  year      = {2018},
-  pages     = {2704--2713},
-  doi       = {10.1109/CVPR.2018.00286}
-}
-
-@inproceedings{lin2020mcunet,
-  author    = {Lin, Ji and Chen, Wei-Ming and Lin, Yujun and Cohn, John and Gan, Chuang and Han, Song},
-  title     = {{MCUNet}: Tiny Deep Learning on {IoT} Devices},
-  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-  year      = {2020},
-  volume    = {33},
-  pages     = {11711--11722}
-}
-
+% citacie/NeurIPS Datasets and Benchmarks-2021-mlperf-tiny-benchmark-Bibtex.bib
 @inproceedings{banbury2021mlperf,
-  author    = {Banbury, Colby and Janapa Reddi, Vijay and Torelli, Peter and Holleman, Jeremy and Jeffries, Nat and Kiraly, Csaba and Montino, Pietro and Kanter, David and others},
-  title     = {{MLPerf Tiny} Benchmark},
-  booktitle = {Proceedings of the Neural Information Processing Systems Track on Datasets and Benchmarks},
-  year      = {2021}
+ author = {Banbury, Colby and Janapa Reddi, Vijay and Torelli, Peter and Jeffries, Nat and Kiraly, Csaba and Holleman, Jeremy and Montino, Pietro and Kanter, David and Warden, Pete and Pau, Danilo and Thakker, Urmish and Torrini, Antonio and Cordaro, Jay and Di Guglielmo, Giuseppe and Duarte, Javier and Tran, Honson and Tran, Nhan and Wenxu, Niu and Xuesong, Xu},
+ booktitle = {Proceedings of the Neural Information Processing Systems Track on Datasets and Benchmarks},
+ editor = {J. Vanschoren and S. Yeung},
+ pages = {},
+ title = {{MLPerf Tiny} Benchmark},
+ url = {https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/da4fb5c6e93e74d3df8527599fa62642-Paper-round1.pdf},
+ volume = {1},
+ year = {2021}
 }
 
-@article{antonini2018,
-  author  = {Antonini, Mattia and Vecchio, Massimo and Antonelli, Fabio and Ducange, Pietro and Perera, Charith},
-  title   = {Smart Audio Sensors in the Internet of Things Edge for Anomaly Detection},
-  journal = {IEEE Access},
-  year    = {2018},
-  volume  = {6},
-  pages   = {67594--67610},
-  doi     = {10.1109/ACCESS.2018.2877523}
+% ---------------------------------------------------------------------------
+% Zdroje pridané v 4. verzii
+% ---------------------------------------------------------------------------
+
+% citacie/kombinovane.txt (kľúč 10.1007/s10489-021-03004-y)
+@article{serradilla2022,
+author = {Serradilla, Oscar and Zugasti, Ekhi and Rodriguez, Jon and Zurutuza, Urko},
+title = {Deep learning models for predictive maintenance: a survey, comparison, challenges and prospects},
+year = {2022},
+issue_date = {Aug 2022},
+publisher = {Kluwer Academic Publishers},
+address = {USA},
+volume = {52},
+number = {10},
+issn = {0924-669X},
+url = {https://doi.org/10.1007/s10489-021-03004-y},
+doi = {10.1007/s10489-021-03004-y},
+abstract = {Given the growing amount of industrial data in the 4th industrial revolution, deep learning solutions have become popular for predictive maintenance (PdM) tasks, which involve monitoring assets to anticipate their requirements and optimise maintenance tasks. However, given the large variety of such tasks in the literature, choosing the most suitable architecture for each use case is difficult. This work aims to facilitate this task by reviewing various state-of-the-art deep learning (DL) architectures and analysing how well they integrate with predictive maintenance stages to meet industrial companies’ requirements from a PdM perspective. This review includes a self-organising map (SOM), one-class neural network (OC-NN) and generative techniques. This article explains how to adapt DL architectures to facilitate data variability handling, model adaptability and ensemble learning, all of which are characteristics relevant to industrial requirements. In addition, this review compares the results of state-of-the-art DL architectures on a publicly available dataset to facilitate reproducibility and replicability, enabling comparisons. Furthermore, this work covers the mitigation step with deep learning models, the final PdM stage that is essential for implementing PdM systems. Moreover, state-of-the-art deep learning architectures are categorised, analysed and compared; their industrial applications are presented; and an explanation of how to combine different architectures in a solution is presented that addresses their gaps. Finally, open challenges and possible future research paths are presented and supported in this review, and current research trends are identified.},
+journal = {Applied Intelligence},
+month = aug,
+pages = {10934–10964},
+numpages = {31},
+keywords = {Deep learning, Predictive maintenance, Data-driven, Survey, Review, Industry 4.0}
 }
+
+% citacie/S0022460X0500221X.bib (kľúč QIU20061066)
+@article{qiu2006,
+title = {Wavelet filter-based weak signature detection method and its application on rolling element bearing prognostics},
+journal = {Journal of Sound and Vibration},
+volume = {289},
+number = {4},
+pages = {1066-1090},
+year = {2006},
+issn = {0022-460X},
+doi = {https://doi.org/10.1016/j.jsv.2005.03.007},
+url = {https://www.sciencedirect.com/science/article/pii/S0022460X0500221X},
+author = {Hai Qiu and Jay Lee and Jing Lin and Gang Yu},
+abstract = {De-noising and extraction of the weak signature are crucial to fault prognostics in which case features are often very weak and masked by noise. The wavelet transform has been widely used in signal de-noising due to its extraordinary time-frequency representation capability. In this paper, the performance of wavelet decomposition-based de-noising and wavelet filter-based de-noising methods are compared based on signals from mechanical defects. The comparison result reveals that wavelet filter is more suitable and reliable to detect a weak signature of mechanical impulse-like defect signals, whereas the wavelet decomposition de-noising method can achieve satisfactory results on smooth signal detection. In order to select optimal parameters for the wavelet filter, a two-step optimization process is proposed. Minimal Shannon entropy is used to optimize the Morlet wavelet shape factor. A periodicity detection method based on singular value decomposition (SVD) is used to choose the appropriate scale for the wavelet transform. The signal de-noising results from both simulated signals and experimental data are presented and both support the proposed method.}
+}
+
+% citacie/S0888327015002034.bib (kľúč SMITH2015100)
+@article{smith2015cwru,
+title = {Rolling element bearing diagnostics using the {Case Western Reserve University} data: A benchmark study},
+journal = {Mechanical Systems and Signal Processing},
+volume = {64-65},
+pages = {100-131},
+year = {2015},
+issn = {0888-3270},
+doi = {https://doi.org/10.1016/j.ymssp.2015.04.021},
+url = {https://www.sciencedirect.com/science/article/pii/S0888327015002034},
+author = {Wade A. Smith and Robert B. Randall},
+keywords = {Rolling element bearing, Bearing diagnostics},
+abstract = {Vibration-based rolling element bearing diagnostics is a very well-developed field, yet researchers continue to develop new diagnostic algorithms quite frequently. Over the last decade, data from the Case Western Reserve University (CWRU) Bearing Data Center has become a standard reference used to test these algorithms, yet without any recognised benchmark it is difficult to properly assess the performance of any proposed diagnostic methods. There is, then, a clear need to examine the data thoroughly and to categorise it appropriately, and this paper intends to fulfil that objective. To do so, three established diagnostic techniques are applied to the entire CWRU data set, and the diagnostic outcomes are provided and discussed in detail. Recommendations are given as to how the data might best be used, and also on how any future benchmark data should be generated. Though intended primarily as a benchmark to aid in testing new diagnostic algorithms, it is also hoped that much of the discussion will have broader applicability to other bearing diagnostics cases.}
+}
+
+% citacie/kombinovane.txt (kľúč Purohit2019)
+@inproceedings{purohit2019mimii,
+    author = "Purohit, Harsh and Tanabe, Ryo and Ichige, Takeshi and Endo, Takashi and Nikaido, Yuki and Suefusa, Kaori and Kawaguchi, Yohei",
+    title = "{MIMII} Dataset: Sound Dataset for Malfunctioning Industrial Machine Investigation and Inspection",
+    booktitle = "Proceedings of the Detection and Classification of Acoustic Scenes and Events 2019 Workshop (DCASE2019)",
+    address = "New York University, NY, USA",
+    month = "October",
+    year = "2019",
+    pages = "209--213",
+    abstract = "Factory machinery is prone to failure or breakdown, resulting in significant expenses for companies. Hence, there is a rising interest in machine monitoring using different sensors including microphones. In scientific community, the emergence of public datasets has been promoting the advancement in acoustic detection and classification of scenes and events, but there are no public datasets that focus on the sound of industrial machines under normal and anomalous operating conditions in real factory environments. In this paper, we present a new dataset of industrial machine sounds which we call a sound dataset for malfunctioning industrial machine investigation and inspection (MIMII dataset). Normal and anomalous sounds were recorded for different types of industrial machines, i.e. valves, pumps, fans and slide rails. To resemble the real-life scenario, various anomalous sounds have been recorded, for instance, contamination, leakage, rotating unbalance, rail damage, etc. The purpose of releasing the MIMII dataset is to help the machine-learning and signal-processing community to advance the development of automated facility maintenance."
+}
+
+% citacie/kombinovane.txt (kľúč 8937164)
+@INPROCEEDINGS{koizumi2019toyadmos,
+  author={Koizumi, Yuma and Saito, Shoichiro and Uematsu, Hisashi and Harada, Noboru and Imoto, Keisuke},
+  booktitle={2019 IEEE Workshop on Applications of Signal Processing to Audio and Acoustics (WASPAA)},
+  title={{ToyADMOS}: A Dataset of Miniature-Machine Operating Sounds for Anomalous Sound Detection},
+  year={2019},
+  volume={},
+  number={},
+  pages={313-317},
+  keywords={Toy manufacturing industry;Microphones;Task analysis;Inspection;Automobiles;Fault diagnosis;Rail transportation;Anomaly detection in sounds;machine operating sounds;product inspection;dataset},
+  doi={10.1109/WASPAA.2019.8937164}}
+
+% citacie/articles_export_20261211.bib (kľúč s17020425)
+@Article{zhang2017wdcnn,
+AUTHOR = {Zhang, Wei and Peng, Gaoliang and Li, Chuanhao and Chen, Yuanhang and Zhang, Zhujun},
+TITLE = {A New Deep Learning Model for Fault Diagnosis with Good Anti-Noise and Domain Adaptation Ability on Raw Vibration Signals},
+JOURNAL = {Sensors},
+VOLUME = {17},
+YEAR = {2017},
+NUMBER = {2},
+ARTICLE-NUMBER = {425},
+PAGES = {425},
+URL = {https://www.mdpi.com/1424-8220/17/2/425},
+PubMedID = {28241451},
+ISSN = {1424-8220},
+ABSTRACT = {Intelligent fault diagnosis techniques have replaced time-consuming and unreliable human analysis, increasing the efficiency of fault diagnosis. Deep learning models can improve the accuracy of intelligent fault diagnosis with the help of their multilayer nonlinear mapping ability. This paper proposes a novel method named Deep Convolutional Neural Networks with Wide First-layer Kernels (WDCNN). The proposed method uses raw vibration signals as input (data augmentation is used to generate more inputs), and uses the wide kernels in the first convolutional layer for extracting features and suppressing high frequency noise. Small convolutional kernels in the preceding layers are used for multilayer nonlinear mapping. AdaBN is implemented to improve the domain adaptation ability of the model. The proposed model addresses the problem that currently, the accuracy of CNN applied to fault diagnosis is not very high. WDCNN can not only achieve 100% classification accuracy on normal signals, but also outperform the state-of-the-art DNN model which is based on frequency features under different working load and noisy environment conditions.},
+DOI = {10.3390/s17020425}
+}
+
+% citacie/kombinovane.txt (kľúč 10.1145/1541880.1541882)
+@article{chandola2009,
+author = {Chandola, Varun and Banerjee, Arindam and Kumar, Vipin},
+title = {Anomaly detection: A survey},
+year = {2009},
+issue_date = {July 2009},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+volume = {41},
+number = {3},
+issn = {0360-0300},
+url = {https://doi.org/10.1145/1541880.1541882},
+doi = {10.1145/1541880.1541882},
+abstract = {Anomaly detection is an important problem that has been researched within diverse research areas and application domains. Many anomaly detection techniques have been specifically developed for certain application domains, while others are more generic. This survey tries to provide a structured and comprehensive overview of the research on anomaly detection. We have grouped existing techniques into different categories based on the underlying approach adopted by each technique. For each category we have identified key assumptions, which are used by the techniques to differentiate between normal and anomalous behavior. When applying a given technique to a particular domain, these assumptions can be used as guidelines to assess the effectiveness of the technique in that domain. For each category, we provide a basic anomaly detection technique, and then show how the different existing techniques in that category are variants of the basic technique. This template provides an easier and more succinct understanding of the techniques belonging to each category. Further, for each category, we identify the advantages and disadvantages of the techniques in that category. We also provide a discussion on the computational complexity of the techniques since it is an important issue in real application domains. We hope that this survey will provide a better understanding of the different directions in which research has been done on this topic, and how techniques developed in one area can be applied in domains for which they were not intended to begin with.},
+journal = {ACM Comput. Surv.},
+month = jul,
+articleno = {15},
+numpages = {58},
+keywords = {outlier detection, Anomaly detection}
+}
+
+% citacie/kombinovane.txt (kľúč 9166461)
+@ARTICLE{sanchez2020tinyml,
+  author={Sanchez-Iborra, Ramon and Skarmeta, Antonio F.},
+  journal={IEEE Circuits and Systems Magazine},
+  title={{TinyML}-Enabled Frugal Smart Objects: Challenges and Opportunities},
+  year={2020},
+  volume={20},
+  number={3},
+  pages={4-18},
+  keywords={Task analysis;Memory management;Circuits and systems;Data security;Microcontrollers;Energy efficiency;Data privacy;Ecosystems;Object recognition;Machine learning},
+  doi={10.1109/MCAS.2020.3005467}}
+
+% citacie/kombinovane.txt (kľúč 3495724.3496706)
+@inproceedings{lin2020mcunet,
+author = {Lin, Ji and Chen, Wei-Ming and Lin, Yujun and Cohn, John and Gan, Chuang and Han, Song},
+title = {{MCUNet}: tiny deep learning on {IoT} devices},
+year = {2020},
+isbn = {9781713829546},
+publisher = {Curran Associates Inc.},
+address = {Red Hook, NY, USA},
+abstract = {Machine learning on tiny IoT devices based on microcontroller units (MCU) is appealing but challenging: the memory of microcontrollers is 2-3 orders of magnitude smaller even than mobile phones. We propose MCUNet, a framework that jointly designs the efficient neural architecture (TinyNAS) and the lightweight inference engine (TinyEngine), enabling ImageNet-scale inference on microcontrollers. TinyNAS adopts a two-stage neural architecture search approach that first optimizes the search space to fit the resource constraints, then specializes the network architecture in the optimized search space. TinyNAS can automatically handle diverse constraints (i.e. device, latency, energy, memory) under low search costs. TinyNAS is co-designed with TinyEngine, a memory-efficient inference library to expand the search space and fit a larger model. TinyEngine adapts the memory scheduling according to the overall network topology rather than layer-wise optimization, reducing the memory usage by 3.4{\texttimes}, and accelerating the inference by 1.7-3.3{\texttimes} compared to TF-Lite Micro [3] and CMSIS-NN [28]. MCUNet is the first to achieves >70\% ImageNet top1 accuracy on an off-the-shelf commercial microcontroller, using 3.5{\texttimes} less SRAM and 5.7{\texttimes} less Flash compared to quantized MobileNetV2 and ResNet-18. On visual&audio wake words tasks, MCUNet achieves state-of-the-art accuracy and runs 2.4-3.4{\texttimes} faster than Mo-bileNetV2 and ProxylessNAS-based solutions with 3.7-4.1{\texttimes} smaller peak SRAM. Our study suggests that the era of always-on tiny machine learning on IoT devices has arrived.},
+booktitle = {Proceedings of the 34th International Conference on Neural Information Processing Systems},
+articleno = {982},
+numpages = {12},
+location = {Vancouver, BC, Canada},
+series = {NIPS '20}
+}
+
+% citacie/MLSys-2021-tensorflow-lite-micro-embedded-machine-learning-for-tinyml-systems-Bibtex.bib (kľúč MLSYS2021_6c44dc73)
+@inproceedings{david2021tflm,
+ author = {David, Robert and Duke, Jared and Jain, Advait and Janapa Reddi, Vijay and Jeffries, Nat and Li, Jian and Kreeger, Nick and Nappier, Ian and Natraj, Meghna and Wang, Tiezhen and Warden, Pete and Rhodes, Rocky},
+ booktitle = {Proceedings of Machine Learning and Systems},
+ editor = {A. Smola and A. Dimakis and I. Stoica},
+ pages = {800--811},
+ title = {{TensorFlow Lite Micro}: Embedded Machine Learning for {TinyML} Systems},
+ url = {https://proceedings.mlsys.org/paper_files/paper/2021/file/6c44dc73014d66ba49b28d483a8f8b0d-Paper.pdf},
+ volume = {3},
+ year = {2021}
+}
+
+% citacie/kombinovane.txt (kľúč 8502761)
+@ARTICLE{antonini2018,
+  author={Antonini, Mattia and Vecchio, Massimo and Antonelli, Fabio and Ducange, Pietro and Perera, Charith},
+  journal={IEEE Access},
+  title={Smart Audio Sensors in the {Internet of Things} Edge for Anomaly Detection},
+  year={2018},
+  volume={6},
+  number={},
+  pages={67594-67610},
+  keywords={Anomaly detection;Logic gates;Intelligent sensors;Synthetic aperture sonar;Internet of Things;Software;Anomaly detection;digital signal processing;edge computing;embedded devices;Internet of Things;IoT gateway;machine learning;novelty detection;open-source platforms;outlier detection},
+  doi={10.1109/ACCESS.2018.2877523}}

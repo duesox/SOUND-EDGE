@@ -3,6 +3,7 @@
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
+\usepackage{lmodern} % vektorové písmo (ostré aj pri priblížení PDF)
 \usepackage[slovak,english]{babel}
 \usepackage{geometry}
 \usepackage{array}
@@ -204,7 +205,7 @@ C3 – Optimalizácia modelov: Optimalizovať modely pre mikrokontroléry, predo
 
 C4 – Experimentálne overenie: Vyhodnotiť navrhnuté riešenia na verejne dostupných datasetoch pomocou reprodukovateľnej experimentálnej metodiky.
 
-Plánovanými merateľnými ukazovateľmi sú zvýšenie AUC o 10 percentuálnych bodov oproti zvolenej referencii DCASE, pokles AUC po kvantizácii najviac o 2 percentuálne body, skoršia detekcia opotrebenia ložísk na datasete NASA IMS v porovnaní s prahom na RMS, veľkosť modelu do 200 kB, spracovanie jednej sekundy signálu do 200 ms a zníženie objemu prenášaných údajov minimálne o 99,9 \% oproti prenosu surového signálu. AUC (plocha pod ROC krivkou) vyjadruje, ako dobre model odlíši zdravé dáta od poruchových, pričom 1 znamená dokonalé rozlíšenie a 0,5 náhodný odhad. Hranica 200 kB ponecháva v pamäti bežného mikrokontroléra triedy ARM Cortex-M4 miesto aj pre program a vyrovnávacie pamäte signálu a 200 ms na sekundu signálu znamená päťnásobnú rezervu oproti spracovaniu v reálnom čase.
+Plánovanými merateľnými ukazovateľmi sú zvýšenie AUC o 10 percentuálnych bodov oproti zvolenej referencii DCASE, pokles AUC po kvantizácii najviac o 2 percentuálne body, skoršia detekcia opotrebenia ložísk na datasete NASA IMS v porovnaní s prahom na RMS, veľkosť modelu do 200 kB, potrebná operačná pamäť (SRAM) do 64 kB, spracovanie jednej sekundy signálu do 200 ms a zníženie objemu prenášaných údajov minimálne o 99,9 \% oproti prenosu surového signálu. AUC (plocha pod ROC krivkou) vyjadruje, ako dobre model odlíši zdravé dáta od poruchových, pričom 1 znamená dokonalé rozlíšenie a 0,5 náhodný odhad. Hranice 200 kB pre model v pamäti flash a 64 kB operačnej pamäte ponechávajú v bežnom mikrokontroléri triedy ARM Cortex-M4, ktorý má zvyčajne 128 až 256 kB SRAM, miesto aj pre program a vyrovnávacie pamäte signálu a 200 ms na sekundu signálu znamená päťnásobnú rezervu oproti spracovaniu v reálnom čase.
 
 Ciele dopĺňajú výskumné otázky (VO) a hypotézy (H), ktorých overenie zároveň slúži ako kritérium úspechu:
 
@@ -299,7 +300,7 @@ Do projektu SOUND-EDGE budú zapojení traja študenti vo veku do 35 rokov, ktor
 % Zoznam je usporiadaný podľa prvého výskytu odkazu v texte; čísla sa dopĺňajú automaticky cez \label/\zdroj.
 {\sloppy
 \begin{enumerate}[label={[\arabic*]}, ref={\arabic*}, leftmargin=2.2em, itemsep=4pt, topsep=2pt]
-\item\label{r:serradilla} Serradilla, O., Zugasti, E., Rodriguez, J., Zurutuza, U. (2022). Deep Learning Models for Predictive Maintenance: A Survey, Comparison, Challenges and Prospects. Applied Intelligence, 52, 10934–10964. DOI: 10.1007/s10489-021-03004-y.
+\item\label{r:serradilla} Serradilla, O., Zugasti, E., Rodriguez, J., Zurutuza, U. (2022). Deep Learning Models for Predictive Maintenance: A Survey, Comparison, Challenges and Prospects. Applied Intelligence, 52(10), 10934–10964. DOI: 10.1007/s10489-021-03004-y.
 
 \item\label{r:njor} Njor, E., Hasanpour, M. A., Madsen, J., Fafoutis, X. (2024). A Holistic Review of the TinyML Stack for Predictive Maintenance. IEEE Access, 12, 184861–184882. DOI: 10.1109/ACCESS.2024.3512860.
 
@@ -317,11 +318,11 @@ Do projektu SOUND-EDGE budú zapojení traja študenti vo veku do 35 rokov, ktor
 
 \item\label{r:randall} Randall, R. B., Antoni, J. (2011). Rolling Element Bearing Diagnostics – A Tutorial. Mechanical Systems and Signal Processing, 25(2), 485–520. DOI: 10.1016/j.ymssp.2010.07.017.
 
-\item\label{r:qiu} Qiu, H., Lee, J., Lin, J., Yu, G. (2006). Wavelet Filter-Based Weak Signature Detection Method and Its Application on Rolling Element Bearing Prognostics. Journal of Sound and Vibration, 289(4–5), 1066–1090. DOI: 10.1016/j.jsv.2005.03.007.
+\item\label{r:qiu} Qiu, H., Lee, J., Lin, J., Yu, G. (2006). Wavelet Filter-Based Weak Signature Detection Method and Its Application on Rolling Element Bearing Prognostics. Journal of Sound and Vibration, 289(4), 1066–1090. DOI: 10.1016/j.jsv.2005.03.007.
 
 \item\label{r:zhang} Zhang, W., Peng, G., Li, C., Chen, Y., Zhang, Z. (2017). A New Deep Learning Model for Fault Diagnosis with Good Anti-Noise and Domain Adaptation Ability on Raw Vibration Signals. Sensors, 17(2), 425. DOI: 10.3390/s17020425.
 
-\item\label{r:chandola} Chandola, V., Banerjee, A., Kumar, V. (2009). Anomaly Detection: A Survey. ACM Computing Surveys, 41(3), 15:1–15:58. DOI: 10.1145/1541880.1541882.
+\item\label{r:chandola} Chandola, V., Banerjee, A., Kumar, V. (2009). Anomaly Detection: A Survey. ACM Computing Surveys, 41(3), článok 15. DOI: 10.1145/1541880.1541882.
 
 \item\label{r:mimii} Purohit, H. et al. (2019). MIMII Dataset: Sound Dataset for Malfunctioning Industrial Machine Investigation and Inspection. In: Proceedings of the DCASE 2019 Workshop, s. 209–213.
 
@@ -329,7 +330,7 @@ Do projektu SOUND-EDGE budú zapojení traja študenti vo veku do 35 rokov, ktor
 
 \item\label{r:shi} Shi, W., Cao, J., Zhang, Q., Li, Y., Xu, L. (2016). Edge Computing: Vision and Challenges. IEEE Internet of Things Journal, 3(5), 637–646. DOI: 10.1109/JIOT.2016.2579198.
 
-\item\label{r:mcunet} Lin, J., Chen, W.-M., Lin, Y., Cohn, J., Gan, C., Han, S. (2020). MCUNet: Tiny Deep Learning on IoT Devices. In: Advances in Neural Information Processing Systems (NeurIPS), 33, s. 11711–11722.
+\item\label{r:mcunet} Lin, J., Chen, W.-M., Lin, Y., Cohn, J., Gan, C., Han, S. (2020). MCUNet: Tiny Deep Learning on IoT Devices. In: Proceedings of the 34th International Conference on Neural Information Processing Systems (NIPS '20), článok 982. Curran Associates.
 
 \item\label{r:tflm} David, R. et al. (2021). TensorFlow Lite Micro: Embedded Machine Learning for TinyML Systems. In: Proceedings of Machine Learning and Systems (MLSys), 3, s. 800–811.
 
@@ -362,6 +363,7 @@ Projekt SOUND-EDGE prispeje k rozvoju metód inteligentnej prediktívnej údržb
 \item Pokles hodnoty AUC po 8-bitovej kvantizácii modelov najviac o 2 percentuálne body.
 \item Skoršia detekcia opotrebenia ložísk na datasete NASA IMS v porovnaní s prahom na efektívnej hodnote vibrácií (RMS), meraná časom prvého trvalého prekročenia prahu pred zlyhaním.
 \item Veľkosť optimalizovaného modelu maximálne 200 kB.
+\item Potrebná operačná pamäť (SRAM) pri spracovaní maximálne 64 kB.
 \item Čas spracovania jednej sekundy signálu maximálne 200 ms v definovanom simulačnom alebo emulačnom prostredí.
 \item Zníženie objemu prenášaných údajov minimálne o 99,9 \% oproti nepretržitému prenosu surového signálu pri stanovených komunikačných parametroch.
 \end{itemize}
