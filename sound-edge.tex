@@ -21,10 +21,10 @@
 \author{Gabriela Tovarňáková, Pavel Ustimenko, Ján Vargovčík\\[2pt]
 	{\small Slovenská technická univerzita v Bratislave}\\
 	{\small Fakulta informatiky a informačných technológií}\\
-	{\small \texttt{xtovarnakova@stuba.sk, xustimenko@stuba.sk, xvargovcik@stuba.sk}} % doplňte e-mailové adresy
+	{\small \texttt{xtovarnakova@stuba.sk, xustimenko@stuba.sk, xvargovcik@stuba.sk}}
 	}
 
-\date{\small27. október 2026} % upravte
+\date{\small 11. december 2026}
 
 
 
@@ -33,22 +33,22 @@
 \maketitle
 
 \begin{abstract}
-Prediktívna údržba rotujúcich strojov sa dnes najčastejšie opiera o prenos surových vibračných a akustických záznamov do cloudu, čo zaťažuje sieť, predlžuje čas reakcie a vystavuje prevádzkové dáta riziku úniku. Okrajové strojové učenie (TinyML) umožňuje vyhodnocovať signály priamo v lacnom mikrokontroléri pri senzore. V článku sumarizujeme stav poznania, na ktorý nadväzuje navrhovaný projekt SOUND-EDGE: prejavy porúch ložísk a motorov vo vibráciách a zvuku, detekciu anomálií pomocou neurónových sietí a ich nasadzovanie na zariadenia s obmedzenými prostriedkami. Na tomto základe formulujeme ciele projektu a merateľné ukazovatele, podľa ktorých bude riešenie overené na verejne dostupných datasetoch.
+Prediktívna údržba rotujúcich strojov sa dnes najčastejšie opiera o prenos surových vibračných a akustických záznamov do cloudu, čo zaťažuje sieť, predlžuje čas reakcie a vystavuje prevádzkové dáta riziku úniku. Okrajové strojové učenie (TinyML) umožňuje vyhodnocovať signály priamo v lacnom mikrokontroléri pri senzore. V článku sumarizujeme stav poznania, na ktorý nadväzuje navrhovaný projekt SOUND-EDGE: prejavy porúch ložísk a motorov vo vibráciách a zvuku, dostupné datasety, detekciu anomálií pomocou neurónových sietí a ich nasadzovanie na zariadenia s obmedzenými prostriedkami. Na tomto základe formulujeme ciele projektu, výskumné otázky a merateľné ukazovatele, podľa ktorých bude riešenie overené na verejne dostupných datasetoch nielen z hľadiska úspešnosti detekcie, ale aj veľkosti modelu, času spracovania a objemu prenášaných dát.
 \end{abstract}
 
-\noindent\textbf{Kľúčové slová:} prediktívna údržba, TinyML, okrajové výpočty, detekcia anomálií, ložiská, internet vecí
+\noindent\textbf{Kľúčové slová:} prediktívna údržba, TinyML, okrajové výpočty, detekcia anomálií, autoenkodér, ložiská, internet vecí
 
 
 
 \section{Úvod} \label{uvod}
 
-Neplánované odstávky strojov patria v priemysle medzi najdrahšie udalosti. Údržba sa preto postupne posúva od opravy až po poruche cez preventívnu údržbu v pevných intervaloch k prediktívnej údržbe, pri ktorej sa o zásahu rozhoduje podľa aktuálneho stavu stroja~\cite{10781407}. Stav stroja sa pritom sleduje senzormi a vyhodnocuje metódami strojového učenia, ktorých využitie v diagnostike porúch v posledných rokoch výrazne narástlo~\cite{lei2020}.
+Neplánované odstávky strojov patria v priemysle medzi najdrahšie udalosti. Údržba sa preto postupne posúva od opravy až po poruche cez preventívnu údržbu v pevných intervaloch k prediktívnej údržbe, pri ktorej sa o zásahu rozhoduje podľa aktuálneho stavu stroja~\cite{10781407}. Stav stroja sa pritom sleduje senzormi a vyhodnocuje metódami strojového učenia, ktorých využitie v diagnostike porúch v posledných rokoch výrazne narástlo~\cite{lei2020}. Ich nasadenie v praxi však podľa prehľadu Serradillu a kol.~\cite{serradilla2022} brzdí najmä nedostatok označených dát o skutočných poruchách.
 
 Pri rotujúcich strojoch, ako sú elektromotory, čerpadlá alebo ventilátory, prezrádzajú najviac o ich stave vibrácie a zvuk. Bežné riešenia tieto signály posielajú na vyhodnotenie do cloudu. Jediný senzor však denne vyprodukuje gigabajty dát, čo zaťažuje sieť, zvyšuje oneskorenie (latenciu) a znamená, že citlivé prevádzkové údaje opúšťajú podnik. Shi a kol.~\cite{shi2016edge} preto presadzujú koncept okrajových výpočtov (angl. \emph{edge computing}), v ktorom sa dáta spracúvajú priamo tam, kde vznikajú. Najďalej tento princíp dovádza TinyML, teda strojové učenie bežiace priamo na mikrokontroléroch. Akustickú prediktívnu údržbu na okraji siete preto v tomto článku chápeme ako nepretržité sledovanie zvuku a vibrácií stroja priamo pri ňom, pri ktorom lacné zariadenie samo porovnáva aktuálny signál s naučeným správaním zdravého stroja a navonok hlási iba výsledok tohto porovnania, nie surové dáta. Primárnym východiskom nášho projektu bol prehľad Njora a kol.~\cite{10781407}, ktorý analyzuje celý reťazec TinyML pre prediktívnu údržbu a označuje ju za jednu z najsľubnejších oblastí využitia tejto technológie.
 
-Prínos článku vidíme v tom, že prepája tri oblasti, ktoré sa v literatúre vyvíjajú prevažne oddelene -- diagnostiku ložísk z vibrácií, detekciu anomálií vo zvuku strojov a TinyML -- a na ich spoločnom základe formuluje ciele a merateľné ukazovatele navrhovaného projektu.
+Prínos nášho riešenia vidíme v tom, že prepojí tri oblasti, ktoré sa v literatúre vyvíjajú prevažne oddelene -- diagnostiku ložísk z vibrácií, detekciu anomálií vo zvuku strojov a TinyML -- a umožní ich porovnať za rovnakých obmedzení lacného mikrokontroléra (podrobnejšie v časti~\ref{originalita}).
 
-V časti~\ref{prejavy} opisujeme, ako sa poruchy strojov prejavujú vo vibráciách a zvuku, a v časti~\ref{data} dostupné datasety. Časti~\ref{ml} a~\ref{tinyml} sa venujú metódam strojového učenia a ich nasadeniu na mikrokontroléry. Z otvorených problémov zhrnutých v časti~\ref{problemy} vychádza zámer projektu v časti~\ref{zamer}. Záverečné poznámky prináša časť~\ref{zaver}.
+V časti~\ref{prejavy} opisujeme, ako sa poruchy strojov prejavujú vo vibráciách a zvuku, a v časti~\ref{data} dostupné datasety. Časti~\ref{ml} a~\ref{tinyml} sa venujú metódam strojového učenia a ich nasadeniu na mikrokontroléry. Z otvorených problémov zhrnutých v časti~\ref{problemy} vychádza zámer projektu v časti~\ref{zamer} vrátane výskumných otázok, architektúry, príkladu použitia a metodiky overenia. Záverečné poznámky prináša časť~\ref{zaver}.
 
 
 
@@ -56,50 +56,67 @@ V časti~\ref{prejavy} opisujeme, ako sa poruchy strojov prejavujú vo vibráci�
 
 Lei a kol.~\cite{lei2020} rozdeľujú monitorovanie stavu strojov na \emph{detekciu} odchýlky od normálneho stavu, \emph{diagnostiku} typu poruchy a \emph{prognostiku} zostávajúcej životnosti. Projekt SOUND-EDGE sa zameriava na prvú z týchto úloh, keďže je predpokladom pre ďalšie dve a dá sa riešiť aj bez veľkého množstva dát o poruchách.
 
-Valivé ložiská patria medzi najčastejšie zlyhávajúce súčasti rotujúcich strojov. Ako vysvetľujú Randall a Antoni~\cite{randall2011}, drobné poškodenie obežnej dráhy vyvolá pri každom prechode valivého telesa krátky náraz, ktorý sa opakuje s frekvenciou závislou od otáčok a rozmerov ložiska. V počiatočnom štádiu sú však tieto nárazy slabé a prekrýva ich hluk ostatných častí stroja, preto ich klasická diagnostika odhaľuje špecializovanými metódami spracovania signálu, ktorých nastavenie vyžaduje odborníka. Strojové učenie ponúka možnosť naučiť sa takéto jemné zmeny rozpoznávať priamo z dát a zachytiť poškodenie skôr, než sa prejaví na celkovej sile vibrácií. Pre návrh modelu z toho vyplýva, že úsek signálu, ktorý model naraz spracúva, musí byť dostatočne dlhý, aby obsahoval viacero opakovaní nárazu.
+Valivé ložiská patria medzi najčastejšie zlyhávajúce súčasti rotujúcich strojov. Ako vysvetľujú Randall a Antoni~\cite{randall2011}, drobné poškodenie obežnej dráhy vyvolá pri každom prechode valivého telesa krátky náraz, ktorý sa opakuje s frekvenciou závislou od otáčok a rozmerov ložiska. V počiatočnom štádiu sú však tieto nárazy slabé a prekrýva ich hluk ostatných častí stroja, preto ich klasická diagnostika odhaľuje špecializovanými metódami spracovania signálu, ktorých nastavenie vyžaduje odborníka. Príkladom je filter založený na vlnkovej (waveletovej) transformácii, ktorým slabé príznaky poškodenia zvýrazňujú Qiu a kol.~\cite{qiu2006}. Strojové učenie ponúka možnosť naučiť sa takéto jemné zmeny rozpoznávať priamo z dát a zachytiť poškodenie skôr, než sa prejaví na celkovej sile vibrácií. Pre návrh modelu z toho vyplýva, že úsek signálu, ktorý model naraz spracúva, musí byť dostatočne dlhý, aby obsahoval viacero opakovaní nárazu.
 
-Vibrácie sa merajú akcelerometrom pripevneným na stroj. Mikrofón naopak nemusí byť so strojom v kontakte a môže sledovať viac strojov naraz. Je však oveľa citlivejší na okolitý hluk, a preto sa akustické modely vyhodnocujú na nahrávkach, ktoré hluk z prevádzky obsahujú~\cite{koizumi2020dcase}. Oba signály sa teda dopĺňajú, a preto ich projekt SOUND-EDGE plánuje kombinovať.
+Vibrácie sa merajú akcelerometrom pripevneným na stroj. Mikrofón naopak nemusí byť so strojom v kontakte a môže sledovať viac strojov naraz. Je však oveľa citlivejší na okolitý hluk, a preto sa akustické modely vyhodnocujú na nahrávkach, ktoré hluk z prevádzky obsahujú~\cite{koizumi2020dcase}. Niektoré poruchy, napríklad únik vo ventile, sa navyše prejavia skôr zmenou zvuku než vibrácií. Oba signály sa teda dopĺňajú, a preto ich projekt SOUND-EDGE plánuje kombinovať.
 
 
 
 \section{Dostupné datasety} \label{data}
 
-Hlavným datasetom projektu je dataset ložísk z repozitára NASA~\cite{NASA:Bearing}. Štyri ložiská na spoločnom hriadeli v ňom bežali pod záťažou až do zlyhania a ich vibrácie sa pravidelne zaznamenávali. Dataset tak zachytáva postupné opotrebenie: zo začiatku záznamu sa model môže naučiť, ako sa správa zdravé ložisko, a následne možno sledovať, kedy začne hlásiť odchýlku. Na rozdiel od datasetov s umelo vytvorenými poruchami tak lepšie zodpovedá tomu, ako porucha vzniká v skutočnej prevádzke.
+Hlavným datasetom projektu je dataset ložísk z repozitára NASA~\cite{NASA:Bearing}. Štyri ložiská na spoločnom hriadeli v ňom bežali pri 2000 otáčkach za minútu pod záťažou až do zlyhania a približne každých 10 minút sa zaznamenal jednosekundový úsek ich vibrácií. V troch skúškach ložiská zlyhali poškodením vonkajšieho alebo vnútorného krúžku, prípadne valivého telesa~\cite{NASA:Bearing,qiu2006}. Dataset tak zachytáva postupné opotrebenie: zo začiatku záznamu sa model môže naučiť, ako sa správa zdravé ložisko, a následne možno sledovať, kedy začne hlásiť odchýlku. Na rozdiel od datasetov s umelo vytvorenými poruchami tak lepšie zodpovedá tomu, ako porucha vzniká v skutočnej prevádzke. Ukazuje to aj často používaný dataset univerzity Case Western Reserve (CWRU) s umelo vyrobenými poškodeniami ložísk, v ktorom podľa Smitha a Randalla~\cite{smith2015cwru} možno poruchu spoľahlivo rozpoznať len v časti záznamov.
 
-Pre zvukový kanál využijeme datasety MIMII so zvukmi skutočných priemyselných strojov a ToyADMOS so zvukmi ich zmenšených modelov. Koizumi a kol.~\cite{koizumi2020dcase} ich spojili v súťaži DCASE 2020 a zaviedli jednotný spôsob vyhodnotenia: model sa trénuje iba na zvukoch zdravých strojov a hodnotí sa, ako dobre odlíši zdravé zvuky od poruchových. Úspešnosť sa meria plochou pod ROC krivkou (AUC), kde 1 znamená dokonalé rozlíšenie a 0,5 náhodný odhad. Tento postup presne zodpovedá zámeru projektu porovnávať zvuk stroja so zvukom zdravých strojov.
+Pre zvukový kanál využijeme dataset MIMII, v ktorom Purohit a kol.~\cite{purohit2019mimii} k zvukom skutočných priemyselných ventilov, čerpadiel, ventilátorov a posuvných líšt pridali hluk z reálnych tovární, a dataset ToyADMOS so zvukmi zmenšených modelov strojov~\cite{koizumi2019toyadmos}. Poruchy, napríklad únik, nevyváženosť alebo poškodený diel, boli v oboch vyvolané zámerne. Koizumi a kol.~\cite{koizumi2020dcase} oba datasety spojili v súťaži DCASE 2020 a zaviedli jednotný spôsob vyhodnotenia: model sa trénuje iba na zvukoch zdravých strojov a hodnotí sa, ako dobre odlíši zdravé zvuky od poruchových. Úspešnosť sa meria plochou pod ROC krivkou (AUC), kde 1 znamená dokonalé rozlíšenie a 0,5 náhodný odhad. Keďže AUC nezávisí od zvoleného prahu, umožňuje férovo porovnávať rôzne modely. Tento postup presne zodpovedá zámeru projektu porovnávať zvuk stroja so zvukom zdravých strojov. Prehľad datasetov a ich úlohu v projekte zhŕňa tabuľka~\ref{tab:datasety}.
 
-% TODO: tabulka prehladu datasetov
+\begin{table}[tbh]
+\centering
+\caption{Datasety a ich úloha v projekte SOUND-EDGE.}
+\label{tab:datasety}
+\small
+\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Dataset} & \textbf{Signál} & \textbf{Vznik porúch} & \textbf{Úloha v projekte} \\
+\midrule
+NASA IMS & vibrácie & prirodzené opotrebenie & včasnosť detekcie, porovnanie s RMS \\
+MIMII & zvuk & zámerne, s hlukom továrne & AUC, vplyv kvantizácie \\
+ToyADMOS & zvuk & zámerné poškodenie dielov & AUC, vplyv kvantizácie \\
+CWRU & vibrácie & umelé poškodenie & iba porovnanie s literatúrou \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 
 
 \section{Strojové učenie v diagnostike porúch} \label{ml}
 
-Lei a kol.~\cite{lei2020} opisujú vývoj inteligentnej diagnostiky od ručne počítaných príznakov signálu (napríklad efektívnej hodnoty RMS, ktorá vyjadruje celkovú silu vibrácií) a klasických klasifikátorov k hlbokému učeniu, pri ktorom sa neurónová sieť učí vhodné príznaky sama. Ako hlavné prekážky nasadenia v praxi pritom uvádzajú nedostatok dát o poruchách a ťažký prenos naučených modelov medzi rôznymi strojmi a prevádzkovými podmienkami.
+Lei a kol.~\cite{lei2020} opisujú vývoj inteligentnej diagnostiky od ručne počítaných príznakov signálu (napríklad efektívnej hodnoty RMS, ktorá vyjadruje celkovú silu vibrácií) a klasických klasifikátorov k hlbokému učeniu, pri ktorom sa neurónová sieť učí vhodné príznaky sama. Ako hlavné prekážky nasadenia v praxi pritom uvádzajú nedostatok dát o poruchách a ťažký prenos naučených modelov medzi rôznymi strojmi a prevádzkovými podmienkami. Príkladom hlbokého prístupu je sieť WDCNN, ktorá spracúva priamo surový vibračný signál a zachovala si dobrú úspešnosť aj pri šume a zmene zaťaženia~\cite{zhang2017wdcnn}. Učí sa však s učiteľom, teda potrebuje označené príklady všetkých porúch, ktoré má rozpoznať.
 
-Nedostatok dát o poruchách rieši detekcia anomálií. Model sa pri nej učí iba to, ako vyzerá normálny stav stroja, a za podozrivé označí všetko, čo sa od neho výrazne líši. Častým modelom pre tento prístup je autoenkodér, teda neurónová sieť, ktorá vstup skomprimuje do menšej reprezentácie a z nej sa ho snaží čo najvernejšie zrekonštruovať. Keďže sa učí iba na dátach zo zdravých strojov, vstupy s poruchou rekonštruuje horšie a skóre anomálie možno počítať ako priemernú kvadratickú chybu rekonštrukcie
+Nedostatok dát o poruchách rieši detekcia anomálií. Chandola a kol.~\cite{chandola2009} definujú anomáliu ako vzor, ktorý nezodpovedá očakávanému normálnemu správaniu, a prípad, keď sú na učenie k dispozícii iba normálne dáta, označujú ako čiastočne riadenú detekciu. Model sa pri nej učí iba to, ako vyzerá normálny stav stroja, a za podozrivé označí všetko, čo sa od neho výrazne líši. Častým modelom pre tento prístup je autoenkodér, teda neurónová sieť, ktorá vstup skomprimuje do menšej reprezentácie a z nej sa ho snaží čo najvernejšie zrekonštruovať. Keďže sa učí iba na dátach zo zdravých strojov, vstupy s poruchou rekonštruuje horšie a skóre anomálie možno počítať ako priemernú kvadratickú chybu rekonštrukcie
 \begin{equation}
 s(\mathbf{x}) = \frac{1}{N}\sum_{i=1}^{N} \left(x_i - \hat{x}_i\right)^2 ,
 \label{eq:skore}
 \end{equation}
-kde $x_i$ sú hodnoty vstupu, $\hat{x}_i$ ich rekonštrukcia a $N$ počet hodnôt. Ak skóre prekročí prah určený z normálnych dát, vstup sa označí ako anomálny. Koizumi a kol.~\cite{koizumi2020dcase} použili takýto autoenkodér nad spektrogramom zvuku ako referenčné riešenie súťaže DCASE 2020, s ktorým budeme naše modely porovnávať.
+kde $x_i$ sú hodnoty vstupu, $\hat{x}_i$ ich rekonštrukcia a $N$ počet hodnôt. Ak skóre prekročí prah určený z normálnych dát, napríklad 99.~percentil skóre zdravého stroja, vstup sa označí ako anomálny. Voľba prahu je kompromisom medzi počtom falošných poplachov a prehliadnutých porúch.
+
+Koizumi a kol.~\cite{koizumi2020dcase} použili takýto autoenkodér ako referenčné riešenie súťaže DCASE 2020, s ktorým budeme naše modely porovnávať. Vstupom je log-mel spektrogram, teda „obrázok“ energie zvuku vo frekvenčných pásmach rozložených podobne, ako ich vníma ľudský sluch. Viaceré súťažné systémy toto riešenie výrazne prekonali, takže priestor na zlepšenie existuje.
 
 
 
 \section{Strojové učenie na okraji siete} \label{tinyml}
 
-Shi a kol.~\cite{shi2016edge} uvádzajú ako hlavné výhody okrajových výpočtov nižšiu latenciu, menšiu záťaž siete, lepšiu ochranu dát a úsporu energie. TinyML ich prenáša na mikrokontroléry, ktoré majú len desiatky až stovky kilobajtov operačnej pamäte a spotrebu niekoľko miliwattov~\cite{10781407}. Njor a kol. preto rozdeľujú TinyML riešenie na niekoľko úrovní (dáta a ich predspracovanie, model, softvérový rámec a hardvér) a zdôrazňujú, že ich treba navrhovať spoločne, pretože rozhodnutie na jednej úrovni obmedzuje ostatné. Jedným z najrozšírenejších softvérových rámcov je pritom TensorFlow Lite for Microcontrollers.
+Shi a kol.~\cite{shi2016edge} uvádzajú ako hlavné výhody okrajových výpočtov nižšiu latenciu, menšiu záťaž siete, lepšiu ochranu dát a úsporu energie. TinyML ich prenáša na mikrokontroléry, ktoré majú len desiatky až stovky kilobajtov operačnej pamäte a spotrebu niekoľko miliwattov~\cite{10781407}. Práve obmedzenú pamäť a výpočtový výkon takýchto skromných inteligentných objektov označujú Sanchez-Iborra a Skarmeta~\cite{sanchez2020tinyml} za hlavnú výzvu, ktorá si vynucuje zjednodušovanie modelov. Njor a kol.~\cite{10781407} preto rozdeľujú TinyML riešenie na niekoľko úrovní (dáta a ich predspracovanie, model, softvérový rámec a hardvér) a zdôrazňujú, že ich treba navrhovať spoločne, pretože rozhodnutie na jednej úrovni obmedzuje ostatné.
 
-Na úrovni modelu sa najčastejšie využíva kvantizácia. Jacob a kol.~\cite{jacob2018} navrhli postup, pri ktorom sa namiesto 32-bitových desatinných čísel používajú 8-bitové celé čísla a výpočet prebieha iba v celočíselnej aritmetike. Model je tak približne štyrikrát menší a na jednoduchom procesore sa počíta rýchlejšie.
+Model sa musí zmestiť do pamäte flash, v ktorej sú uložené program a váhy, aj do operačnej pamäte SRAM, kde vznikajú medzivýsledky výpočtu. Lin a kol.~\cite{lin2020mcunet} ukázali, že pri spoločnom návrhu architektúry siete a knižnice, ktorá ju vykonáva, zvládne mikrokontrolér aj rozpoznávanie obrázkov z databázy ImageNet. Jedným z najrozšírenejších softvérových rámcov je TensorFlow Lite for Microcontrollers, ktorý podľa Davida a kol.~\cite{david2021tflm} vykonáva model interpretom bez operačného systému a dynamického prideľovania pamäte a umožňuje nahradiť výpočtové jadrá verziami optimalizovanými pre konkrétny procesor.
 
-Banbury a kol.~\cite{banbury2021mlperf} zostavili benchmark MLPerf Tiny, ktorý okrem presnosti meria aj rýchlosť a spotrebu energie modelov na reálnom hardvéri. Jednou z jeho úloh je práve detekcia anomálií vo zvuku strojov pomocou autoenkodéra, čo potvrdzuje, že prístup opísaný v časti~\ref{ml} je na mikrokontroléroch realizovateľný.
+Na úrovni modelu sa najčastejšie využíva kvantizácia. Jacob a kol.~\cite{jacob2018} navrhli postup, pri ktorom sa namiesto 32-bitových desatinných čísel používajú 8-bitové celé čísla a výpočet prebieha iba v celočíselnej aritmetike. Reálne číslo $r$ sa pritom vyjadrí ako $r = S\,(q - Z)$, kde $q$ je 8-bitové celé číslo, $S$ mierka a $Z$ celé číslo zodpovedajúce nule. Model je tak približne štyrikrát menší a na jednoduchom procesore sa počíta rýchlejšie.
 
-% TODO rozsirit o návrh modelov pre mikrokontrolery a o existujuce okrajove akusticke riešenia.
+Banbury a kol.~\cite{banbury2021mlperf} zostavili benchmark MLPerf Tiny, ktorý okrem presnosti meria aj rýchlosť a spotrebu energie modelov na reálnom hardvéri. Jednou z jeho úloh je práve detekcia anomálií vo zvuku strojov z datasetu ToyADMOS pomocou autoenkodéra, čo potvrdzuje, že prístup opísaný v časti~\ref{ml} je na mikrokontroléroch realizovateľný. Vyhodnocovať zvuk priamo pri zdroji navrhujú aj inteligentné akustické senzory internetu vecí~\cite{antonini2018}. Tieto práce sa však sústreďujú iba na zvuk, vibrácie ložísk v nich nevystupujú.
 
 
 
 \section{Otvorené problémy} \label{problemy}
 
-Z preštudovanej literatúry vyplývajú tri problémy, na ktoré projekt reaguje. Vibračná diagnostika ložísk~\cite{lei2020} a detekcia akustických anomálií~\cite{koizumi2020dcase} sa vyvíjajú oddelene, na rôznych datasetoch a s rôznymi metrikami, a nenašli sme riešenie, ktoré by oba signály kombinovalo na mikrokontroléri. Dát o skutočných poruchách je málo a naučené modely sa ťažko prenášajú medzi strojmi~\cite{lei2020}. Napokon, mnohé práce hodnotia iba presnosť modelu a neuvádzajú jeho pamäťovú náročnosť ani rýchlosť, hoci práve tie rozhodujú o nasaditeľnosti. Na tento nedostatok upozorňujú aj Njor a kol.~\cite{10781407} a snaží sa ho odstrániť benchmark MLPerf Tiny~\cite{banbury2021mlperf}.
+Z preštudovanej literatúry vyplývajú štyri problémy, na ktoré projekt reaguje. Vibračná diagnostika ložísk~\cite{lei2020} a detekcia akustických anomálií~\cite{koizumi2020dcase} sa vyvíjajú oddelene, na rôznych datasetoch a s rôznymi metrikami, a nenašli sme riešenie, ktoré by oba signály kombinovalo na mikrokontroléri. Dát o skutočných poruchách je málo a naučené modely sa ťažko prenášajú medzi strojmi~\cite{lei2020,serradilla2022}. Mnohé práce ďalej hodnotia iba presnosť modelu a neuvádzajú jeho pamäťovú náročnosť ani rýchlosť, hoci práve tie rozhodujú o nasaditeľnosti. Na tento nedostatok upozorňujú aj Njor a kol.~\cite{10781407} a snaží sa ho odstrániť benchmark MLPerf Tiny~\cite{banbury2021mlperf}. Napokon, práce s umelými poruchami ukazujú najmä to, či model poruchu rozpozná, a nie to, ako skoro ju zachytí, a pri dátach zaznamenaných v čase hrozí, že sa úseky toho istého záznamu dostanú do trénovacej aj testovacej množiny a úspešnosť sa nadhodnotí.
 
 
 
@@ -114,31 +131,56 @@ Hlavným cieľom projektu je navrhnúť a simulačne overiť architektúru a mod
 \item[C4] vyhodnotenie na viacerých verejných datasetoch so správnym rozdelením trénovacích a testovacích dát.
 \end{description}
 
-Navrhovaná architektúra má tri vrstvy. Senzor (akcelerometer a mikrofón) je pripojený k mikrokontroléru triedy ARM Cortex-M4, ktorý signál rozdelí na krátke úseky, vypočíta skóre anomálie podľa vzťahu~(\ref{eq:skore}) a porovná ho s prahom. Do cloudu sa posielajú iba súhrnné výsledky (skóre, stav stroja a čas) na vizualizáciu a sledovanie trendov.
+
+\subsection{Výskumné otázky a hypotézy} \label{otazky}
+
+Z otvorených problémov odvodzujeme otázky, na ktoré má projekt odpovedať, a hypotézy, ktoré overí:
+
+\begin{description}
+\item[VO1] Ako sa zmení úspešnosť detekcie po 8-bitovej kvantizácii? \emph{H1:} AUC klesne najviac o 2 percentuálne body, keďže kvantizácia mení presnosť bežných sietí len málo~\cite{jacob2018}.
+\item[VO2] Prekoná model, ktorý sa zmestí do mikrokontroléra, referenčné riešenie DCASE 2020? \emph{H2:} áno, o 10 percentuálnych bodov AUC.
+\item[VO3] Zachytí model opotrebenie ložiska skôr ako prah na efektívnej hodnote vibrácií? \emph{H3:} áno, pretože sleduje celé spektrum, kým v RMS sa slabé nárazy začínajúceho poškodenia strácajú~\cite{randall2011}.
+\item[VO4] Aký je kompromis medzi úspešnosťou, veľkosťou modelu, časom spracovania a objemom prenášaných dát? Odpoveďou bude porovnanie viacerých konfigurácií modelov podľa všetkých štyroch kritérií naraz.
+\end{description}
+
+
+\subsection{Navrhovaná architektúra a príklad použitia} \label{architektura}
+
+Navrhovaná architektúra (obr.~\ref{f:architektura}) má tri vrstvy. Senzory (akcelerometer a mikrofón) sú pripojené k mikrokontroléru triedy ARM Cortex-M4, ktorý signál rozdelí na krátke úseky a vypočíta z nich spektrogram. Autoenkodér úsek zrekonštruuje, podľa vzťahu~(\ref{eq:skore}) sa vypočíta skóre anomálie a porovná sa s prahom. Do cloudu sa posielajú iba súhrnné výsledky (skóre, stav stroja a čas) na vizualizáciu, sledovanie trendov a upozornenie údržby.
+
+\begin{figure}[tbh]
+\centering
+\includegraphics[width=\textwidth]{obrazky/architektura.pdf}
+\caption{Architektúra systému SOUND-EDGE (diagram vytvorený v nástroji UMLet).}
+\label{f:architektura}
+\end{figure}
+
+Fungovanie ukazuje príklad čerpadla v menšom podniku. Modul so senzormi sa pripevní na kryt čerpadla a prvých sedem dní, počas ktorých technik potvrdí, že čerpadlo je v poriadku, iba zaznamenáva skóre zdravého stroja. Z nich sa nastaví prah. Potom modul každú sekundu vyhodnotí nový úsek signálu a raz za minútu odošle 64-bajtovú správu so skóre, počtom prekročení prahu a stavom stroja. Upozornenie vznikne až vtedy, keď skóre zostane nad prahom päť minút po sebe, takže ho nespustí krátky hluk, napríklad prechádzajúci vozík. Rozlíšenie zdravého a poruchového zvuku čerpadla možno overiť na nahrávkach z datasetu MIMII~\cite{purohit2019mimii}.
+
+
+\subsection{Podobnosť s existujúcimi riešeniami a originalita} \label{originalita}
 
 Navrhované riešenie je v niektorých ohľadoch podobné existujúcim prácam. S referenčným riešením súťaže DCASE 2020 (časť~\ref{ml}) zdieľa princíp učenia sa iba normálneho správania stroja a autoenkodér ako východiskový model. S úlohou detekcie anomálií v benchmarku MLPerf Tiny (časť~\ref{tinyml}) má zasa spoločný zámer spúšťať takýto model priamo na mikrokontroléri. Od oboch sa líši tým, že kombinuje zvuk s vibráciami, vyhodnocuje sa aj na postupnom opotrebení ložísk z datasetu NASA a okrem úspešnosti detekcie sleduje aj objem prenášaných dát. Z inej oblasti je mu blízke rozpoznávanie aktivačného slova v hlasových asistentoch: aj tam mikrofón nepretržite počúva, zvuk sa vyhodnocuje lokálne na malom čipe a ďalej sa posiela až vtedy, keď sa zachytí hľadaná udalosť. Rozdiel je v tom, že asistent hľadá vopred známe slovo, kým náš systém hľadá akúkoľvek odchýlku od normálu, ktorej podobu vopred nepozná.
 
-% TODO diagram architektury 
-%\begin{figure*}[tbh]
-%\centering
-%\includegraphics[width=\textwidth]{diagram.pdf}
-%\caption{Architektúra systému SOUND-EDGE.}
-%\label{f:architektura}
-%\end{figure*}
+Originalitu projektu preto nevidíme v novej technike, ale v spôsobe, akým známe postupy spája a vyhodnocuje: vibrácie a zvuk posúdi v jednej metodike za rovnakých obmedzení mikrokontroléra, modely porovná súčasne podľa úspešnosti, pamäte, času a objemu dát a okrem toho, či model poruchu rozpozná, sleduje aj to, ako skoro ju zachytí.
 
-Modely budeme trénovať a vyhodnocovať na datasetoch NASA IMS, MIMII a ToyADMOS. Ako východisko na porovnanie použijeme prah na efektívnej hodnote vibrácií a referenčný autoenkodér zo súťaže DCASE 2020 (časť~\ref{ml}). Modely skvantizujeme na 8-bitové čísla, preložíme pre TensorFlow Lite for Microcontrollers a po vzore benchmarku MLPerf Tiny budeme okrem úspešnosti uvádzať aj pamäť a rýchlosť (časť~\ref{tinyml}). Zatiaľ stanovené merateľné ukazovatele uvádza tabuľka~\ref{tab:ukazovatele}.
+
+\subsection{Metodika overenia} \label{metodika}
+
+Modely budeme trénovať a vyhodnocovať na datasetoch NASA IMS, MIMII a ToyADMOS. Pri zvukových datasetoch dodržíme rozdelenie dát zo súťaže DCASE 2020. Pri datasete NASA IMS rozdelíme dáta podľa času: úvodná, zdravá časť záznamu poslúži na učenie a nastavenie prahu a zvyšok na testovanie. Ako východisko na porovnanie použijeme prah na efektívnej hodnote vibrácií a referenčný autoenkodér zo súťaže DCASE 2020 (časť~\ref{ml}). Na datasete NASA IMS budeme sledovať, koľko hodín pred zlyhaním model prvýkrát trvalo prekročí prah a či v zdravej časti nehlási falošné poplachy. Modely skvantizujeme na 8-bitové čísla, preložíme pre TensorFlow Lite for Microcontrollers a po vzore benchmarku MLPerf Tiny budeme okrem úspešnosti uvádzať aj veľkosť modelu, potrebnú operačnú pamäť a čas spracovania v emulácii (časť~\ref{tinyml}). Každý model natrénujeme viackrát a uvedieme priemer aj rozptyl výsledkov. Zatiaľ stanovené merateľné ukazovatele uvádza tabuľka~\ref{tab:ukazovatele}.
 
 \begin{table}[tbh]
 \centering
 \caption{Merateľné ukazovatele projektu (p.\,b. -- percentuálne body).}
 \label{tab:ukazovatele}
 \small
-\begin{tabularx}{\textwidth}{@{}X X X@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
 \toprule
 \textbf{Ukazovateľ} & \textbf{Cieľová hodnota} & \textbf{Spôsob overenia} \\
 \midrule
 AUC detekcie (MIMII, ToyADMOS) & o 10 p.\,b. vyššia ako referencia DCASE & postup súťaže DCASE 2020 \\
 Pokles AUC po kvantizácii & najviac 2 p.\,b. & pôvodný vs. kvantizovaný model \\
+Včasnosť detekcie (NASA IMS) & skôr ako prah na RMS & prvé trvalé prekročenie prahu \\
 Veľkosť modelu & do 200 kB & údaje z prekladu modelu \\
 Čas spracovania 1 s signálu & do 200 ms & emulácia mikrokontroléra \\
 Úspora prenášaných dát & aspoň 99,9 \% & vzťah (\ref{eq:redukcia}) \\
@@ -146,22 +188,20 @@ Veľkosť modelu & do 200 kB & údaje z prekladu modelu \\
 \end{tabularx}
 \end{table}
 
-Úsporu prenášaných dát vyjadríme ako
+Hranica 200~kB ponecháva v pamäti bežného mikrokontroléra miesto aj pre program a vyrovnávacie pamäte signálu a čas 200~ms na sekundu signálu znamená päťnásobnú rezervu oproti spracovaniu v reálnom čase. Úsporu prenášaných dát vyjadríme ako
 \begin{equation}
 \eta = 1 - \frac{m \cdot k}{f_s \cdot b \cdot T},
 \label{eq:redukcia}
 \end{equation}
 kde $f_s$ je vzorkovacia frekvencia, $b$ počet bajtov na vzorku, $T$ sledované obdobie v sekundách, $m$ veľkosť jednej súhrnnej správy a $k$ počet správ za toto obdobie. Pre vzorkovanie 20~kHz s 2-bajtovými vzorkami a jednu 64-bajtovú správu za minútu klesne denný objem dát z približne 3,46~GB na 92~kB, čo zodpovedá úspore $\eta \approx 99{,}997$~\%.
 
-Výsledkom projektu bude softvérovo overené riešenie pripravené na pilotné nasadenie. Nízka cena hardvéru sprístupní prediktívnu údržbu aj malým a stredným podnikom a citlivé dáta zostanú v podniku.
-
-% TODO podrobnejsia metodika, dalsie ukazovatele (vcasnosť detekcie na NASA IMS, potrebna RAM), očakavany prinos.
+Výsledkom projektu bude softvérovo overené riešenie na úrovni experimentálne potvrdeného konceptu, na ktoré môže nadviazať prototyp a pilotné nasadenie. Nízka cena hardvéru sprístupní prediktívnu údržbu aj malým a stredným podnikom a citlivé dáta zostanú v podniku.
 
 
 
 \section{Záver} \label{zaver}
 
-V článku sme zhrnuli, ako sa poruchy rotujúcich strojov prejavujú vo vibráciách a zvuku, aké dáta sú dostupné na ich výskum a ako ich možno vyhodnocovať neurónovými sieťami priamo na mikrokontroléri. Otvorená zostáva najmä kombinácia oboch signálov na jednom zariadení a spoľahlivé vyhodnocovanie modelov vrátane ich nasaditeľnosti. Na tieto otázky reaguje projekt SOUND-EDGE. V ďalšej fáze rozpracujeme metodiku a pripravíme diagram navrhovanej architektúry.
+V článku sme zhrnuli, ako sa poruchy rotujúcich strojov prejavujú vo vibráciách a zvuku, aké dáta sú dostupné na ich výskum a ako ich možno vyhodnocovať neurónovými sieťami priamo na mikrokontroléri. Potrebné stavebné prvky už existujú, chýba však ich spoločné vyhodnotenie pre zvuk aj vibrácie, ktoré by okrem presnosti zohľadňovalo nasaditeľnosť a včasnosť detekcie. Na to reaguje projekt SOUND-EDGE výskumnými otázkami, architektúrou a merateľnými ukazovateľmi. Otvorené zostáva overenie kombinácie oboch signálov na tom istom stroji, ktoré si vyžiada synchronizované merania, a potvrdenie výsledkov z emulácie na fyzickom mikrokontroléri.
 
 \bibliography{literatura}
 \bibliographystyle{plain}

@@ -1,0 +1,9 @@
+% Zabali export diagramu z UMLetu (architektura.png) do samostatneho PDF pre clanok.
+% Zdroj diagramu: architektura.uxf (UMLet 15.1).
+% UMLet pri priamom exporte do PDF strati slovensku diakritiku, preto export ide cez PNG.
+% Preklad: pdflatex architektura_pdf.tex  -> architektura_pdf.pdf, premenovat na architektura.pdf
+\documentclass[border=0pt]{standalone}
+\usepackage{graphicx}
+\begin{document}
+\includegraphics[width=15cm]{architektura.png}
+\end{document}

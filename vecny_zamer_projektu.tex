@@ -12,6 +12,11 @@
 \usepackage{titlesec}
 \usepackage{setspace}
 \usepackage{ragged2e}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref} % klikateľné odkazy na zdroje a obrázky (bez farebných rámčekov)
+
+% odkaz na zdroj zo zoznamu "Použitá literatúra" (číslo sa doplní automaticky)
+\newcommand{\zdroj}[1]{[\ref{#1}]}
 
 \geometry{
   left=2cm,
@@ -134,7 +139,16 @@ a aplikačná úroveň očakávaných výsledkov}
 
 Projekt SOUND-EDGE sa zameriava na aplikovaný výskum metód prediktívnej údržby rotujúcich priemyselných zariadení s využitím strojového učenia na okraji siete (TinyML). Hlavnou myšlienkou je spracovávanie akustických a vibračných signálov priamo v blízkosti monitorovaného zariadenia bez potreby nepretržitého prenosu surových senzorových údajov do cloudového prostredia.
 
-Navrhované riešenie bude využívať modely detekcie anomálií optimalizované pre mikrokontroléry s obmedzenou pamäťou a výpočtovým výkonom. Namiesto prenosu kompletných meraní sa predpokladá odosielanie súhrnných údajov o stave zariadenia, napríklad skóre anomálie a časovej značky.
+Navrhované riešenie bude využívať modely detekcie anomálií optimalizované pre mikrokontroléry s obmedzenou pamäťou a výpočtovým výkonom. Namiesto prenosu kompletných meraní sa predpokladá odosielanie súhrnných údajov o stave zariadenia, napríklad skóre anomálie a časovej značky. Architektúru riešenia znázorňuje obrázok~\ref{f:architektura}: mikrokontrolér triedy ARM Cortex-M4 rozdelí signál zo senzorov na krátke úseky, vypočíta z nich spektrogram, autoenkodér (neurónová sieť, ktorá sa učí zrekonštruovať signál zdravého stroja) ho zrekonštruuje a z chyby rekonštrukcie vznikne skóre anomálie, ktoré sa porovná s prahom.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.92\textwidth]{obrazky/architektura.pdf}
+\caption{Architektúra systému SOUND-EDGE.}
+\label{f:architektura}
+\end{figure}
+
+Fungovanie riešenia ilustruje príklad čerpadla v menšom výrobnom podniku. Modul so senzormi sa pripevní na kryt čerpadla a počas prvých siedmich dní iba zaznamenáva skóre zdravého stroja; technik pri inštalácii potvrdí, že čerpadlo je v poriadku a beží vo všetkých bežných režimoch. Z nameraných skóre sa nastaví prah, napríklad ako ich 99.~percentil. Potom modul každú sekundu vyhodnotí nový úsek signálu a raz za minútu odošle 64-bajtovú správu s najvyšším a priemerným skóre, počtom prekročení prahu a stavom stroja. Upozornenie údržbe vznikne až vtedy, keď skóre zostane nad prahom päť minút po sebe, takže ho nespustí krátky hluk, napríklad prechádzajúci vozík. Údržba tak namiesto prezerania surových záznamov dostane upozornenie s časom, od ktorého sa správanie stroja zmenilo.
 
 Výsledkom projektu bude návrh softvérovej architektúry, optimalizované modely TinyML a experimentálna metodika ich vyhodnocovania. Riešenie bude simulačne overené na verejne dostupných datasetoch NASA IMS, MIMII a ToyADMOS. Očakávané výsledky vytvoria technologický základ pre následný vývoj integrovaného prototypu a budúce využitie v priemyselnej praxi.
 
@@ -143,26 +157,37 @@ Z hľadiska aplikačnej úrovne projekt vychádza z úrovne technologickej pripr
 \subsection*{1.2 Aktuálnosť cieľov projektu
 a originalita projektu}
 
-Aktuálnosť projektu vyplýva z potreby zvyšovať spoľahlivosť priemyselných zariadení a obmedzovať náklady spojené s neplánovanými odstávkami. Prenos a centralizované spracovanie rozsiahlych senzorových záznamov môžu zvyšovať nároky na komunikačnú infraštruktúru a spôsobovať oneskorenia.
+Aktuálnosť projektu vyplýva z potreby zvyšovať spoľahlivosť priemyselných zariadení a obmedzovať náklady spojené s neplánovanými odstávkami. Prenos a centralizované spracovanie rozsiahlych senzorových záznamov môžu zvyšovať nároky na komunikačnú infraštruktúru a spôsobovať oneskorenia. Nasadenie hlbokého učenia v prediktívnej údržbe navyše podľa prehľadu Serradillu a kol.~\zdroj{r:serradilla} brzdí najmä nedostatok označených dát o skutočných poruchách, čo zvýhodňuje prístupy, ktoré sa učia iba z dát zdravého stroja. Prediktívnu údržbu zároveň označujú za jednu z najsľubnejších oblastí využitia TinyML aj Njor a kol.~\zdroj{r:njor}.
 
 Existujúce riešenia už využívajú strojové učenie, akustickú diagnostiku aj edge computing. Originalita projektu preto nespočíva v samotnom použití týchto technológií, ale v ich cielenej integrácii a systematickom experimentálnom porovnaní pri zohľadnení obmedzení nízkonákladových mikrokontrolérov.
 
-Osobitná pozornosť bude venovaná optimalizácii modelov pomocou kvantizácie, porovnaniu akustických a vibračných prístupov a vyhodnoteniu kompromisov medzi úspešnosťou detekcie, veľkosťou modelu, latenciou a objemom prenášaných údajov.
+\textbf{Originalita myšlienky.} Vibračná diagnostika ložísk a detekcia anomálií vo zvuku strojov sa v literatúre vyvíjajú prevažne oddelene, na rôznych datasetoch a s rôznymi metrikami~\zdroj{r:lei},~\zdroj{r:dcase}. Práce o TinyML zasa často uvádzajú iba presnosť modelu bez jeho pamäťovej náročnosti a rýchlosti, na čo upozorňujú aj Njor a kol.~\zdroj{r:njor}. Myšlienkou projektu je posudzovať oba typy signálov v jednej metodike a za rovnakých obmedzení lacného mikrokontroléra. Projekt teda nehľadá najpresnejší model, ale model, ktorý je dostatočne presný a zároveň sa zmestí do čipu v cene niekoľkých eur.
+
+\textbf{Originalita riešenia.} Osobitná pozornosť bude venovaná optimalizácii modelov pomocou kvantizácie, porovnaniu akustických a vibračných prístupov a vyhodnoteniu kompromisov medzi úspešnosťou detekcie, veľkosťou modelu, latenciou a objemom prenášaných údajov. Od existujúcich prác sa riešenie odlíši v týchto bodoch:
+
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt, topsep=2pt]
+\item \textbf{Viackriteriálne hodnotenie.} Každý model sa posúdi súčasne podľa úspešnosti detekcie, veľkosti, potrebnej operačnej pamäte, času spracovania a objemu prenášaných dát. Objem prenášaných dát sa pri detekcii anomálií zvyčajne nesleduje, hoci pri bezdrôtových senzoroch rozhoduje o spotrebe energie.
+\item \textbf{Včasnosť detekcie na prirodzenom opotrebení.} Okrem toho, či model poruchu rozpozná, sa bude merať aj to, ako skoro ju zachytí na ložiskách, ktoré sa opotrebovali prirodzene. Mnohé práce sa naopak opierajú o umelo vyrobené poruchy, napríklad z datasetu CWRU, v ktorom podľa Smitha a Randalla~\zdroj{r:smith} možno poruchu spoľahlivo rozpoznať len v časti záznamov.
+\item \textbf{Porovnanie s jednoduchou praxou.} Modely sa porovnajú nielen s referenčným riešením súťaže DCASE 2020, ale aj s prahom na efektívnej hodnote vibrácií (RMS), ktorý sa v praxi bežne používa. Ukáže sa tak, či zložitejší model prináša merateľný úžitok.
+\item \textbf{Pravidlo pre upozornenie.} Navrhne sa aj spôsob, akým zo skóre vznikne upozornenie (prah z dát zdravého stroja a jeho trvalé prekročenie), a vyhodnotí sa počet falošných poplachov, ktorý práce zamerané iba na AUC zvyčajne neuvádzajú.
+\end{itemize}
+
+Od najbližších existujúcich riešení sa projekt líši aj zameraním. Referenčné riešenie súťaže DCASE 2020~\zdroj{r:dcase} pracuje iba so zvukom a nehodnotí nasaditeľnosť modelu. Benchmark MLPerf Tiny~\zdroj{r:mlperf} meria nasaditeľnosť, ale pri detekcii anomálií iba na zvukoch zmenšených modelov strojov z datasetu ToyADMOS~\zdroj{r:toyadmos}. Inteligentné akustické senzory, ktoré navrhli Antonini a kol.~\zdroj{r:antonini}, tiež vyhodnocujú iba zvuk. Projekt SOUND-EDGE tieto smery spája a dopĺňa o vibrácie ložísk.
 
 Keďže dostupné datasety neobsahujú synchronizované akustické a vibračné merania totožných strojov, spoločné vyhodnocovanie oboch modalít bude predmetom metodického návrhu. Výsledky samostatných experimentov nebudú prezentované ako dôkaz úspešnosti multimodálnej fúzie na reálnom stroji.
 
 \subsection*{1.3 Stav poznania, vedecké základy
 a predchádzajúce výsledky}
 
-Prediktívna údržba využíva údaje o prevádzkovom stave zariadení na identifikáciu zmien, ktoré môžu signalizovať vznikajúcu poruchu. Pri rotujúcich strojoch patria medzi významné diagnostické zdroje vibrácie a akustické signály. Poškodenie ložísk môže spôsobovať opakované impulzy a zmeny frekvenčných charakteristík, ktoré možno analyzovať metódami spracovania signálov a strojového učenia.
+Prediktívna údržba využíva údaje o prevádzkovom stave zariadení na identifikáciu zmien, ktoré môžu signalizovať vznikajúcu poruchu. Pri rotujúcich strojoch patria medzi významné diagnostické zdroje vibrácie a akustické signály. Randall a Antoni~\zdroj{r:randall} opisujú, ako sa poškodenie valivých ložísk prejavuje vo vibračných signáloch: drobné poškodenie obežnej dráhy vyvolá pri každom prechode valivého telesa krátky náraz, ktorý sa opakuje s frekvenciou závislou od otáčok a rozmerov ložiska. V počiatočnom štádiu sú tieto nárazy slabé a klasická diagnostika ich odhaľuje špecializovanými metódami spracovania signálu, napríklad filtrom založeným na vlnkovej (waveletovej) transformácii, ktorý navrhli Qiu a kol.~\zdroj{r:qiu} a overili ho na ložiskách sledovaných až do zlyhania.
 
-Lei a kol. [1] sa zaoberajú využitím strojového učenia pri diagnostike porúch priemyselných zariadení. Upozorňujú najmä na nedostatok údajov o skutočných poruchách a na problémy pri použití modelov na rôznych strojoch a v odlišných prevádzkových podmienkach. Randall a Antoni [2] opisujú, ako sa poškodenie valivých ložísk prejavuje vo vibračných signáloch a akými metódami možno tieto zmeny analyzovať na účely diagnostiky porúch.
+Lei a kol.~\zdroj{r:lei} sa zaoberajú využitím strojového učenia pri diagnostike porúch priemyselných zariadení. Upozorňujú najmä na nedostatok údajov o skutočných poruchách a na problémy pri použití modelov na rôznych strojoch a v odlišných prevádzkových podmienkach. Hlboké neurónové siete, napríklad sieť WDCNN spracúvajúca priamo surový vibračný signál, si udržia vysokú úspešnosť aj pri šume a zmene zaťaženia~\zdroj{r:zhang}, učia sa však s učiteľom, a teda potrebujú označené príklady všetkých porúch. Pri nedostatku takýchto dát sa preto využíva detekcia anomálií. Chandola a kol.~\zdroj{r:chandola} definujú anomáliu ako vzor, ktorý nezodpovedá očakávanému normálnemu správaniu, a prípad, keď sú na učenie dostupné iba normálne dáta, označujú ako čiastočne riadenú detekciu anomálií.
 
-Pri akustickej diagnostike predstavujú dôležité východisko datasety MIMII [3] a ToyADMOS [4] a metodika DCASE 2020 [5], ktorá umožňuje hodnotiť detekciu anomálií na základe modelov trénovaných prevažne na normálnych prevádzkových údajoch. Dataset NASA IMS [6] zase poskytuje časové záznamy vibrácií ložísk počas postupného opotrebenia až do zlyhania.
+Pri akustickej diagnostike predstavujú dôležité východisko dataset zvukov priemyselných ventilov, čerpadiel, ventilátorov a posuvných líšt MIMII~\zdroj{r:mimii} a dataset zvukov zmenšených modelov strojov ToyADMOS~\zdroj{r:toyadmos}. Koizumi a kol.~\zdroj{r:dcase} ich spojili v súťaži DCASE 2020, ktorej metodika umožňuje hodnotiť detekciu anomálií na základe modelov trénovaných iba na normálnych prevádzkových údajoch a ako referenčné riešenie používa autoenkodér. Dataset NASA IMS~\zdroj{r:nasa} zase poskytuje časové záznamy vibrácií štyroch ložísk na spoločnom hriadeli počas postupného opotrebenia až do zlyhania.
 
-Významným technologickým smerom je okrajové spracovanie dát, ktoré umožňuje znížiť potrebu ich prenosu do centralizovaných systémov. Njor a kol. [7] analyzujú možnosti využitia TinyML v prediktívnej údržbe a zdôrazňujú potrebu spoločnej optimalizácie modelu, spracovania dát a hardvérových obmedzení. Jacob a kol. [8] opisujú celočíselnú kvantizáciu neurónových sietí a benchmark MLPerf Tiny [9] poskytuje metodické východisko na hodnotenie výpočtovej náročnosti modelov na zariadeniach s obmedzenými zdrojmi.
+Významným technologickým smerom je okrajové spracovanie dát, ktoré umožňuje znížiť potrebu ich prenosu do centralizovaných systémov a skrátiť čas reakcie~\zdroj{r:shi}. Njor a kol.~\zdroj{r:njor} analyzujú možnosti využitia TinyML v prediktívnej údržbe a zdôrazňujú potrebu spoločnej optimalizácie modelu, spracovania dát a hardvérových obmedzení. Že takýto spoločný návrh siete a knižnice umožňuje spustiť na mikrokontroléri aj náročné úlohy, ukázal systém MCUNet~\zdroj{r:mcunet}. Na samotné spúšťanie modelov sa najčastejšie používa rámec TensorFlow Lite for Microcontrollers, ktorý podľa Davida a kol.~\zdroj{r:tflm} nepotrebuje operačný systém ani dynamické prideľovanie pamäte. Jacob a kol.~\zdroj{r:jacob} opisujú celočíselnú kvantizáciu neurónových sietí, vďaka ktorej je model približne štyrikrát menší, a benchmark MLPerf Tiny~\zdroj{r:mlperf} poskytuje metodické východisko na hodnotenie výpočtovej náročnosti modelov na zariadeniach s obmedzenými zdrojmi. Ako upozorňujú Sanchez-Iborra a Skarmeta~\zdroj{r:sanchez}, práve obmedzená pamäť a výpočtový výkon zostávajú hlavnou výzvou takýchto zariadení.
 
-Projekt SOUND-EDGE nadväzuje na uvedené vedecké poznatky a prepája ich v jednotnej metodike návrhu a experimentálneho vyhodnotenia.
+Projekt SOUND-EDGE nadväzuje na uvedené vedecké poznatky a prepája ich v jednotnej metodike návrhu a experimentálneho vyhodnotenia. Predchádzajúcim výsledkom riešiteľského kolektívu je prehľadový článok o využití TinyML v akustickej prediktívnej údržbe, v ktorom sme uvedené zdroje analyzovali a z ktorého vychádzajú výskumné otázky projektu (časť~1.4).
 
 \subsection*{1.4 Ciele projektu a reálnosť
 ich dosiahnutia}
@@ -179,9 +204,18 @@ C3 – Optimalizácia modelov: Optimalizovať modely pre mikrokontroléry, predo
 
 C4 – Experimentálne overenie: Vyhodnotiť navrhnuté riešenia na verejne dostupných datasetoch pomocou reprodukovateľnej experimentálnej metodiky.
 
-Plánovanými merateľnými ukazovateľmi sú zvýšenie AUC o 10 percentuálnych bodov oproti zvolenej referencii DCASE, pokles AUC po kvantizácii najviac o 2 percentuálne body, veľkosť modelu do 200 kB, spracovanie jednej sekundy signálu do 200 ms a zníženie objemu prenášaných údajov minimálne o 99,9 \% oproti prenosu surového signálu.
+Plánovanými merateľnými ukazovateľmi sú zvýšenie AUC o 10 percentuálnych bodov oproti zvolenej referencii DCASE, pokles AUC po kvantizácii najviac o 2 percentuálne body, skoršia detekcia opotrebenia ložísk na datasete NASA IMS v porovnaní s prahom na RMS, veľkosť modelu do 200 kB, spracovanie jednej sekundy signálu do 200 ms a zníženie objemu prenášaných údajov minimálne o 99,9 \% oproti prenosu surového signálu. AUC (plocha pod ROC krivkou) vyjadruje, ako dobre model odlíši zdravé dáta od poruchových, pričom 1 znamená dokonalé rozlíšenie a 0,5 náhodný odhad. Hranica 200 kB ponecháva v pamäti bežného mikrokontroléra triedy ARM Cortex-M4 miesto aj pre program a vyrovnávacie pamäte signálu a 200 ms na sekundu signálu znamená päťnásobnú rezervu oproti spracovaniu v reálnom čase.
 
-Uvedené hodnoty predstavujú cieľové parametre, ktorých dosiahnutie bude predmetom experimentálneho overenia. Reálnosť projektu podporuje dostupnosť verejných datasetov, existujúcich softvérových nástrojov a publikovaných referenčných metód.
+Ciele dopĺňajú výskumné otázky (VO) a hypotézy (H), ktorých overenie zároveň slúži ako kritérium úspechu:
+
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt, topsep=2pt]
+\item \textbf{VO1 (C3):} Ako sa zmení úspešnosť detekcie po 8-bitovej kvantizácii? \emph{H1:} AUC klesne najviac o 2 percentuálne body, keďže kvantizácia podľa Jacoba a kol.~\zdroj{r:jacob} mení presnosť bežných sietí len málo.
+\item \textbf{VO2 (C2):} Prekoná model, ktorý sa zmestí do mikrokontroléra, referenčné riešenie súťaže DCASE 2020? \emph{H2:} áno, o 10 percentuálnych bodov AUC, pretože referenčné riešenie je zámerne jednoduché a viaceré súťažné systémy ho prekonali~\zdroj{r:dcase}.
+\item \textbf{VO3 (C2, C4):} Zachytí model opotrebenie ložiska z datasetu NASA IMS skôr ako prah na RMS? \emph{H3:} áno, pretože model sleduje celé frekvenčné spektrum, kým RMS iba celkovú silu vibrácií, v ktorej sa slabé nárazy začínajúceho poškodenia strácajú.
+\item \textbf{VO4 (C1, C3):} Aký je kompromis medzi úspešnosťou detekcie, veľkosťou modelu, časom spracovania a objemom prenášaných dát? Odpoveďou bude porovnanie viacerých konfigurácií modelov podľa všetkých kritérií naraz.
+\end{itemize}
+
+Uvedené hodnoty predstavujú cieľové parametre, ktorých dosiahnutie bude predmetom experimentálneho overenia. Reálnosť projektu podporuje dostupnosť verejných datasetov, existujúcich softvérových nástrojov a publikovaných referenčných metód. Aj vyvrátenie niektorej z hypotéz bude užitočným výsledkom, pretože ukáže, kde sú hranice lacného hardvéru.
 
 \subsection*{1.5 Metodológia riešenia projektu}
 
@@ -193,11 +227,17 @@ Druhá etapa (07/2028 – 06/2029): Návrh, implementácia a trénovanie modelov
 
 Tretia etapa (07/2029 – 06/2030): Simulačné overenie modelov, vyhodnotenie úspešnosti detekcie, pamäťovej náročnosti, času spracovania a zníženia objemu prenášaných údajov. Výsledky budú porovnané s plánovanými merateľnými ukazovateľmi a spracované do odbornej dokumentácie.
 
-Pri experimentoch sa zabezpečí oddelenie trénovacích a testovacích údajov s ohľadom na časové a prevádzkové súvislosti, aby sa minimalizovalo riziko úniku informácií medzi dátovými množinami. Úspešnosť detekcie sa bude hodnotiť najmä metrikou AUC a doplnkovými ukazovateľmi relevantnými pre konkrétny dataset.
+\textbf{Príprava dát.} Pri experimentoch sa zabezpečí oddelenie trénovacích a testovacích údajov s ohľadom na časové a prevádzkové súvislosti, aby sa minimalizovalo riziko úniku informácií medzi dátovými množinami. Pri zvukových datasetoch MIMII a ToyADMOS sa dodrží rozdelenie zo súťaže DCASE 2020, pri ktorom sa trénuje iba na zdravých nahrávkach. Pri datasete NASA IMS sa dáta rozdelia podľa času: úvodná, zdravá časť záznamu poslúži na učenie a nastavenie prahu a zvyšok na testovanie, takže sa do trénovania nedostane žiadny úsek z obdobia blízko zlyhania.
 
-Osobitne bude vyhodnotený vplyv kvantizácie na presnosť a pamäťovú náročnosť modelov. Výpočtová latencia sa bude vyhodnocovať v emulačnom prostredí; overenie na fyzickom mikrokontroléri je predmetom nadväzujúceho vývoja.
+\textbf{Modely a prah.} Signál sa rozdelí na krátke úseky, z ktorých sa vypočíta log-mel spektrogram (pre zvuk) alebo frekvenčné spektrum (pre vibrácie). Východiskovým modelom bude autoenkodér, ktorého skóre anomálie je priemerná kvadratická chyba rekonštrukcie; porovnajú sa s ním menšie konvolučné varianty. Prah sa určí z rozdelenia skóre zdravých dát, napríklad ako jeho 99.~percentil, a upozornenie vznikne až pri niekoľkých po sebe idúcich prekročeniach prahu.
 
-Metodológia zodpovedá plánovanej cieľovej úrovni technologickej pripravenosti TRL 3 – experimentálne potvrdenie konceptu.
+\textbf{Metriky a porovnanie.} Úspešnosť detekcie sa bude hodnotiť najmä metrikou AUC, ktorá nezávisí od zvoleného prahu, a čiastočnou AUC (pAUC) pre oblasť s nízkym podielom falošných poplachov, rovnako ako v súťaži DCASE 2020~\zdroj{r:dcase}. Na datasete NASA IMS sa bude merať včasnosť detekcie, teda koľko hodín pred zlyhaním model prvýkrát trvalo prekročí prah, a počet falošných poplachov v zdravej časti záznamu. Východiskom porovnania budú referenčný autoenkodér DCASE 2020 a prah na RMS.
+
+\textbf{Nasaditeľnosť.} Osobitne bude vyhodnotený vplyv kvantizácie na presnosť a pamäťovú náročnosť modelov. Modely sa po kvantizácii preložia pre TensorFlow Lite for Microcontrollers, z prekladu sa odčíta veľkosť modelu a potrebná operačná pamäť a čas spracovania sa zmeria v emulácii mikrokontroléra triedy ARM Cortex-M4. Výpočtová latencia sa bude vyhodnocovať v emulačnom prostredí; overenie na fyzickom mikrokontroléri je predmetom nadväzujúceho vývoja. Objem prenášaných dát sa vyjadrí ako podiel veľkosti súhrnných správ a surového signálu za rovnaké obdobie. Pri vzorkovaní 20 kHz s 2-bajtovými vzorkami a jednej 64-bajtovej správe za minútu klesne denný objem dát z približne 3,46 GB na 92 kB, čo zodpovedá úspore 99,997 \%.
+
+\textbf{Opakovateľnosť.} Každý model sa natrénuje viackrát s rôznym náhodným nastavením a uvedie sa priemer a smerodajná odchýlka výsledkov, aby rozdiely medzi modelmi neboli iba dôsledkom náhody. Skripty na predspracovanie a vyhodnotenie sa budú uchovávať v spoločnom repozitári, aby bolo možné experimenty zopakovať.
+
+\textbf{Opodstatnenosť výberu metodiky.} Detekcia anomálií sa zvolila preto, lebo dát o poruchách je málo a model sa môže učiť iba z dát zdravého stroja (C2). Verejné datasety a postup súťaže DCASE 2020 umožnia porovnať výsledky s publikovanými prácami (C4). Kvantizácia a TensorFlow Lite for Microcontrollers sú bežným spôsobom nasadenia modelov na mikrokontroléry (C3) a emulácia umožní overiť navrhovanú architektúru (C1) bez nákupu priemyselného hardvéru. Metodológia tak zodpovedá plánovanej cieľovej úrovni technologickej pripravenosti TRL 3 – experimentálne potvrdenie konceptu.
 
 \subsection*{1.6 Najdôležitejšie výstupy zodpovedného
 riešiteľa za posledných 5 rokov}
@@ -256,23 +296,48 @@ Do projektu SOUND-EDGE budú zapojení traja študenti vo veku do 35 rokov, ktor
 
 \subsection*{Použitá literatúra}
 
-[1] Lei, Y. et al. (2020). Applications of Machine Learning to Machine Fault Diagnosis: A Review and Roadmap. Mechanical Systems and Signal Processing, 138, 106587. DOI: 10.1016/j.ymssp.2019.106587.
+% Zoznam je usporiadaný podľa prvého výskytu odkazu v texte; čísla sa dopĺňajú automaticky cez \label/\zdroj.
+{\sloppy
+\begin{enumerate}[label={[\arabic*]}, ref={\arabic*}, leftmargin=2.2em, itemsep=4pt, topsep=2pt]
+\item\label{r:serradilla} Serradilla, O., Zugasti, E., Rodriguez, J., Zurutuza, U. (2022). Deep Learning Models for Predictive Maintenance: A Survey, Comparison, Challenges and Prospects. Applied Intelligence, 52, 10934–10964. DOI: 10.1007/s10489-021-03004-y.
 
-[2] Randall, R. B., Antoni, J. (2011). Rolling Element Bearing Diagnostics – A Tutorial. Mechanical Systems and Signal Processing, 25(2), 485–520. DOI: 10.1016/j.ymssp.2010.07.017.
+\item\label{r:njor} Njor, E., Hasanpour, M. A., Madsen, J., Fafoutis, X. (2024). A Holistic Review of the TinyML Stack for Predictive Maintenance. IEEE Access, 12, 184861–184882. DOI: 10.1109/ACCESS.2024.3512860.
 
-[3] Purohit, H. et al. (2019). MIMII Dataset: Sound Dataset for Malfunctioning Industrial Machine Investigation and Inspection. In: Proceedings of the DCASE 2019 Workshop, s. 209–213.
+\item\label{r:lei} Lei, Y. et al. (2020). Applications of Machine Learning to Machine Fault Diagnosis: A Review and Roadmap. Mechanical Systems and Signal Processing, 138, 106587. DOI: 10.1016/j.ymssp.2019.106587.
 
-[4] Koizumi, Y. et al. (2019). ToyADMOS: A Dataset of Miniature-Machine Operating Sounds for Anomalous Sound Detection. In: 2019 IEEE Workshop on Applications of Signal Processing to Audio and Acoustics (WASPAA), s. 313–317. DOI: 10.1109/WASPAA.2019.8937164.
+\item\label{r:dcase} Koizumi, Y. et al. (2020). Description and Discussion on DCASE2020 Challenge Task2: Unsupervised Anomalous Sound Detection for Machine Condition Monitoring. In: Proceedings of the DCASE 2020 Workshop, s. 81–85.
 
-[5] Koizumi, Y. et al. (2020). Description and Discussion on DCASE2020 Challenge Task2: Unsupervised Anomalous Sound Detection for Machine Condition Monitoring. In: Proceedings of the DCASE 2020 Workshop, s. 81–85.
+\item\label{r:smith} Smith, W. A., Randall, R. B. (2015). Rolling Element Bearing Diagnostics Using the Case Western Reserve University Data: A Benchmark Study. Mechanical Systems and Signal Processing, 64–65, 100–131. DOI: 10.1016/j.ymssp.2015.04.021.
 
-[6] Lee, J., Qiu, H., Yu, G., Lin, J. (2007). Bearing Data Set. NASA Prognostics Data Repository, NASA Ames Research Center, Moffett Field, CA.
+\item\label{r:mlperf} Banbury, C. et al. (2021). MLPerf Tiny Benchmark. In: Proceedings of the Neural Information Processing Systems Track on Datasets and Benchmarks.
 
-[7] Njor, E., Hasanpour, M. A., Madsen, J., Fafoutis, X. (2024). A Holistic Review of the TinyML Stack for Predictive Maintenance. IEEE Access, 12, 184861–184882. DOI: 10.1109/ACCESS.2024.3512860.
+\item\label{r:toyadmos} Koizumi, Y. et al. (2019). ToyADMOS: A Dataset of Miniature-Machine Operating Sounds for Anomalous Sound Detection. In: 2019 IEEE Workshop on Applications of Signal Processing to Audio and Acoustics (WASPAA), s. 313–317. DOI: 10.1109/WASPAA.2019.8937164.
 
-[8] Jacob, B. et al. (2018). Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference. In: 2018 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), s. 2704–2713. DOI: 10.1109/CVPR.2018.00286.
+\item\label{r:antonini} Antonini, M., Vecchio, M., Antonelli, F., Ducange, P., Perera, C. (2018). Smart Audio Sensors in the Internet of Things Edge for Anomaly Detection. IEEE Access, 6, 67594–67610. DOI: 10.1109/ACCESS.2018.2877523.
 
-[9] Banbury, C. et al. (2021). MLPerf Tiny Benchmark. In: Proceedings of the Neural Information Processing Systems Track on Datasets and Benchmarks.
+\item\label{r:randall} Randall, R. B., Antoni, J. (2011). Rolling Element Bearing Diagnostics – A Tutorial. Mechanical Systems and Signal Processing, 25(2), 485–520. DOI: 10.1016/j.ymssp.2010.07.017.
+
+\item\label{r:qiu} Qiu, H., Lee, J., Lin, J., Yu, G. (2006). Wavelet Filter-Based Weak Signature Detection Method and Its Application on Rolling Element Bearing Prognostics. Journal of Sound and Vibration, 289(4–5), 1066–1090. DOI: 10.1016/j.jsv.2005.03.007.
+
+\item\label{r:zhang} Zhang, W., Peng, G., Li, C., Chen, Y., Zhang, Z. (2017). A New Deep Learning Model for Fault Diagnosis with Good Anti-Noise and Domain Adaptation Ability on Raw Vibration Signals. Sensors, 17(2), 425. DOI: 10.3390/s17020425.
+
+\item\label{r:chandola} Chandola, V., Banerjee, A., Kumar, V. (2009). Anomaly Detection: A Survey. ACM Computing Surveys, 41(3), 15:1–15:58. DOI: 10.1145/1541880.1541882.
+
+\item\label{r:mimii} Purohit, H. et al. (2019). MIMII Dataset: Sound Dataset for Malfunctioning Industrial Machine Investigation and Inspection. In: Proceedings of the DCASE 2019 Workshop, s. 209–213.
+
+\item\label{r:nasa} Lee, J., Qiu, H., Yu, G., Lin, J. (2007). Bearing Data Set. NASA Prognostics Data Repository, NASA Ames Research Center, Moffett Field, CA.
+
+\item\label{r:shi} Shi, W., Cao, J., Zhang, Q., Li, Y., Xu, L. (2016). Edge Computing: Vision and Challenges. IEEE Internet of Things Journal, 3(5), 637–646. DOI: 10.1109/JIOT.2016.2579198.
+
+\item\label{r:mcunet} Lin, J., Chen, W.-M., Lin, Y., Cohn, J., Gan, C., Han, S. (2020). MCUNet: Tiny Deep Learning on IoT Devices. In: Advances in Neural Information Processing Systems (NeurIPS), 33, s. 11711–11722.
+
+\item\label{r:tflm} David, R. et al. (2021). TensorFlow Lite Micro: Embedded Machine Learning for TinyML Systems. In: Proceedings of Machine Learning and Systems (MLSys), 3, s. 800–811.
+
+\item\label{r:jacob} Jacob, B. et al. (2018). Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference. In: 2018 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), s. 2704–2713. DOI: 10.1109/CVPR.2018.00286.
+
+\item\label{r:sanchez} Sanchez-Iborra, R., Skarmeta, A. F. (2020). TinyML-Enabled Frugal Smart Objects: Challenges and Opportunities. IEEE Circuits and Systems Magazine, 20(3), 4–18. DOI: 10.1109/MCAS.2020.3005467.
+\end{enumerate}
+}
 
 \section*{2. Dopad}
 
@@ -292,11 +357,14 @@ Projekt SOUND-EDGE prispeje k rozvoju metód inteligentnej prediktívnej údržb
 
 Úspešnosť riešenia bude posudzovaná na základe nasledujúcich merateľných ukazovateľov:
 
-- Zvýšenie hodnoty AUC detekcie akustických anomálií o 10 percentuálnych bodov oproti zvolenej referenčnej metóde DCASE 2020.
-- Pokles hodnoty AUC po 8-bitovej kvantizácii modelov najviac o 2 percentuálne body.
-- Veľkosť optimalizovaného modelu maximálne 200 kB.
-- Čas spracovania jednej sekundy signálu maximálne 200 ms v definovanom simulačnom alebo emulačnom prostredí.
-- Zníženie objemu prenášaných údajov minimálne o 99,9 \% oproti nepretržitému prenosu surového signálu pri stanovených komunikačných parametroch.
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt, topsep=2pt]
+\item Zvýšenie hodnoty AUC detekcie akustických anomálií o 10 percentuálnych bodov oproti zvolenej referenčnej metóde DCASE 2020.
+\item Pokles hodnoty AUC po 8-bitovej kvantizácii modelov najviac o 2 percentuálne body.
+\item Skoršia detekcia opotrebenia ložísk na datasete NASA IMS v porovnaní s prahom na efektívnej hodnote vibrácií (RMS), meraná časom prvého trvalého prekročenia prahu pred zlyhaním.
+\item Veľkosť optimalizovaného modelu maximálne 200 kB.
+\item Čas spracovania jednej sekundy signálu maximálne 200 ms v definovanom simulačnom alebo emulačnom prostredí.
+\item Zníženie objemu prenášaných údajov minimálne o 99,9 \% oproti nepretržitému prenosu surového signálu pri stanovených komunikačných parametroch.
+\end{itemize}
 
 Uvedené hodnoty predstavujú plánované ciele, ktorých dosiahnutie bude predmetom experimentálneho overovania. Výsledky umožnia vyhodnotiť kompromisy medzi úspešnosťou detekcie, pamäťovou náročnosťou, rýchlosťou spracovania a objemom prenášaných údajov.
 
@@ -309,7 +377,7 @@ a užívateľov v SR a v zahraničí}
 
 Odberateľom výsledkov je žiadateľ. STU využije výsledky vo výskume (nadväzujúce projekty zamerané na vývoj prototypu a overenie v laboratórnych podmienkach), vo výučbe predmetov zameraných na strojové učenie, vstavané systémy a internet vecí a pri vedení bakalárskych a diplomových prác.
 
-Pre užívateľov v SR predstavujú výsledky podklad pre budúce systémy prediktívnej údržby v priemyselných podnikoch, napríklad v strojárskej a automobilovej výrobe, ktoré majú na Slovensku významné zastúpenie. V zahraničí budú výsledky dostupné prostredníctvom publikácií v medzinárodných periodikách a zborníkoch a prostredníctvom verejne dostupnej metodiky, ktorú bude možné zopakovať na rovnakých verejných datasetoch.
+Pre užívateľov v SR predstavujú výsledky podklad pre budúce systémy prediktívnej údržby v priemyselných podnikoch, napríklad v strojárskej a automobilovej výrobe, ktoré majú na Slovensku významné zastúpenie. Rovnaký postup možno uplatniť aj mimo výroby, napríklad pri sledovaní čerpadiel vo vodárňach alebo ventilátorov vo vzduchotechnike budov. V zahraničí budú výsledky dostupné prostredníctvom publikácií v medzinárodných periodikách a zborníkoch a prostredníctvom verejne dostupnej metodiky, ktorú bude možné zopakovať na rovnakých verejných datasetoch.
 
 Keďže projekt končí na úrovni TRL 3, priame nasadenie v podniku sa počas projektu nepredpokladá. Miera využiteľnosti bude spočívať najmä v tom, že výsledky skrátia a zlacnia ďalší vývoj prototypu.
 
@@ -330,7 +398,16 @@ výsledkov a komunikácia projektových výstupov}
 
 Na maximalizáciu využiteľnosti výsledkov bude zabezpečená systematická dokumentácia navrhovanej softvérovej architektúry, použitých experimentálnych postupov a dosiahnutých výsledkov. Osobitná pozornosť bude venovaná reprodukovateľnosti experimentov a transparentnému uvádzaniu použitých datasetov, referenčných metód a hodnotiacich metrík.
 
-Výsledky projektu budú komunikované prostredníctvom odborných publikácií, konferenčných prezentácií a informačných materiálov určených vedeckej a odbornej verejnosti. Verejne dostupnými výstupmi budú najmä odborná dokumentácia, metodika experimentálneho overovania a súhrn experimentálnych výsledkov.
+Výsledky projektu budú komunikované prostredníctvom odborných publikácií, konferenčných prezentácií a informačných materiálov určených vedeckej a odbornej verejnosti. Verejne dostupnými výstupmi budú najmä odborná dokumentácia, metodika experimentálneho overovania a súhrn experimentálnych výsledkov. Plánované sú tieto konkrétne opatrenia:
+
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt, topsep=2pt]
+\item \textbf{Odborná komunita:} aspoň jeden príspevok na medzinárodnom workshope alebo konferencii zameranej na detekciu anomálií vo zvuku alebo na TinyML (napríklad workshop DCASE) a jeden článok v recenzovanom časopise.
+\item \textbf{Otvorená metodika:} po skončení druhej etapy sa skripty na predspracovanie dát a vyhodnotenie zverejnia vo verejnom repozitári, aby bolo možné výsledky zopakovať na rovnakých datasetoch.
+\item \textbf{Študenti a fakulta:} prezentácia čiastkových výsledkov na študentskej vedeckej konferencii IIT.SRC na FIIT STU a ich využitie vo výučbe a v záverečných prácach.
+\item \textbf{Verejnosť:} z prostriedkov na popularizáciu (1 000 €) sa pripraví ukážka fungovania systému na podujatí Noc výskumníkov a krátke vysvetľujúce video o tom, ako zariadenie rozpozná zmenu zvuku stroja.
+\end{itemize}
+
+Plnenie týchto opatrení sa bude sledovať jednoduchými ukazovateľmi: počet publikácií (cieľ: 2), zverejnený repozitár s vyhodnocovacími skriptami (áno/nie) a počet prezentácií pre odbornú a širokú verejnosť (cieľ: 2).
 
 Pri sprístupňovaní softvéru a experimentálnych podkladov budú rešpektované licenčné podmienky použitých datasetov a softvérových nástrojov. Možnosti zverejnenia zdrojového kódu budú posúdené s ohľadom na práva duševného vlastníctva.
 
@@ -377,6 +454,19 @@ Míľnik 3: Dokončené experimentálne overenie technologického konceptu na ú
 
 Výstupy: Súhrnná experimentálna správa, metodika vyhodnocovania a odborná dokumentácia výsledkov.
 
+Prehľad pracovných balíkov, ich prepojenie s cieľmi a výskumnými otázkami (časť 1.4) a zodpovedných členov tímu uvádza nasledujúca tabuľka. Koordináciu všetkých balíkov zabezpečuje zodpovedný riešiteľ.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{1cm}|>{\raggedright\arraybackslash}p{2.7cm}|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Balík} & \textbf{Obdobie} & \textbf{Ciele, VO} & \textbf{Zodpovedný} & \textbf{Míľnik (mesiac) a kontrolovateľný výstup} \\ \hline
+PB1 & \mbox{07/2027 -- 06/2028} & C1, C4 & J. Vargovčík (dáta), G. Tovarňáková (architektúra) & M1 (12): pripravené datasety s rozdelením dát, referenčný autoenkodér DCASE a prah na RMS s výsledkami, dokumentácia architektúry \\ \hline
+PB2 & \mbox{07/2028 -- 06/2029} & C2, C3; VO1, VO2 & P. Ustimenko & M2 (24): natrénované a kvantizované modely pre zvuk a vibrácie, priebežné porovnanie s referenciou \\ \hline
+PB3 & \mbox{07/2029 -- 06/2030} & C4; VO3, VO4 & G. Tovarňáková & M3 (36): výsledky z emulácie pre všetky ukazovatele, odpovede na VO1 až VO4, záverečná správa a publikácia \\ \hline
+\end{tabularx}
+\end{center}
+
 \subsection*{3.2 Projektový manažment
 a procesy riadenia}
 
@@ -386,24 +476,28 @@ Riešiteľský kolektív budú tvoriť členovia zapojení do návrhu architekt�
 
 Riadenie projektu bude založené na priebežných pracovných stretnutiach, kontrole dosiahnutých výsledkov a vyhodnocovaní plnenia jednotlivých míľnikov. Pre jednotlivé pracovné balíky budú definované konkrétne úlohy, očakávané výstupy a zodpovednosti členov tímu.
 
+Tím sa bude stretávať raz za dva týždne a raz mesačne so zodpovedným riešiteľom. Úlohy sa budú evidovať v nástroji na správu úloh (napríklad GitHub Projects alebo Jira) a zdrojový kód, experimentálne skripty aj výsledky sa budú uchovávať v spoločnom repozitári systému git. Každú zmenu v kóde skontroluje pred zaradením ďalší člen tímu. Na konci každého polroka sa dosiahnuté výsledky porovnajú s merateľnými ukazovateľmi z časti 2.1 a podľa toho sa upraví plán na ďalšie obdobie.
+
 Priebežná kontrola bude zahŕňať hodnotenie experimentálnych výsledkov, dodržiavanie harmonogramu a sledovanie čerpania finančných prostriedkov. V prípade odchýlok od plánovaných výsledkov budú prijímané nápravné opatrenia, najmä úpravy experimentálnych postupov alebo optimalizačných metód.
 
 \subsection*{3.3 Riziká implementácie
 a opatrenia na ich zmiernenie}
 
-Pri realizácii projektu boli identifikované nasledujúce hlavné riziká:
+Pri realizácii projektu boli identifikované nasledujúce hlavné riziká. Pri každom je uvedený odhad pravdepodobnosti (P) a dopadu (D) na výstupy projektu:
 
-1 – Nedostatočná úspešnosť detekcie anomálií. Modely nemusia dosiahnuť požadované hodnoty AUC. Riziko bude zmierňované porovnávaním viacerých architektúr modelov, optimalizáciou predspracovania signálov a použitím referenčných metód.
+1 – Nedostatočná úspešnosť detekcie anomálií (P: stredná, D: vysoký). Modely nemusia dosiahnuť požadované hodnoty AUC. Riziko bude zmierňované porovnávaním viacerých architektúr modelov, optimalizáciou predspracovania signálov a použitím referenčných metód.
 
-2 – Obmedzenia pamäťovej a výpočtovej kapacity. Navrhované modely môžu prekročiť požadované limity. Na zmiernenie rizika sa využije kvantizácia, zjednodušovanie architektúr a optimalizácia spracovania vstupných údajov.
+2 – Obmedzenia pamäťovej a výpočtovej kapacity (P: stredná, D: vysoký). Navrhované modely môžu prekročiť požadované limity. Na zmiernenie rizika sa využije kvantizácia, zjednodušovanie architektúr a optimalizácia spracovania vstupných údajov.
 
-3 – Obmedzená reprezentatívnosť verejných datasetov. Verejne dostupné datasety nemusia dostatočne reprezentovať všetky podmienky priemyselnej prevádzky. Výsledky preto budú interpretované v kontexte použitých dát a experimentálneho prostredia.
+3 – Obmedzená reprezentatívnosť verejných datasetov (P: vysoká, D: stredný). Verejne dostupné datasety nemusia dostatočne reprezentovať všetky podmienky priemyselnej prevádzky. Výsledky preto budú interpretované v kontexte použitých dát a experimentálneho prostredia.
 
-4 – Nedostupnosť synchronizovaných multimodálnych údajov. Datasety NASA IMS, MIMII a ToyADMOS neposkytujú spoločné synchronizované zvukové a vibračné merania rovnakých zariadení. Preto sa bude primárne vykonávať samostatné experimentálne hodnotenie oboch modalít. Multimodálna fúzia bude posudzovaná ako metodický návrh, ktorého úplné overenie môže vyžadovať ďalšie merania.
+4 – Nedostupnosť synchronizovaných multimodálnych údajov (P: vysoká, D: stredný). Datasety NASA IMS, MIMII a ToyADMOS neposkytujú spoločné synchronizované zvukové a vibračné merania rovnakých zariadení. Preto sa bude primárne vykonávať samostatné experimentálne hodnotenie oboch modalít. Multimodálna fúzia bude posudzovaná ako metodický návrh, ktorého úplné overenie môže vyžadovať ďalšie merania.
 
-5 – Oneskorenie implementácie a experimentov. Vývoj modelov alebo optimalizačné experimenty môžu vyžadovať viac času, než sa pôvodne predpokladalo. Riziko bude zmierňované priebežnou kontrolou míľnikov, využívaním existujúcich nástrojov a prioritizáciou kľúčových experimentov.
+5 – Oneskorenie implementácie a experimentov (P: stredná, D: stredný). Vývoj modelov alebo optimalizačné experimenty môžu vyžadovať viac času, než sa pôvodne predpokladalo. Riziko bude zmierňované priebežnou kontrolou míľnikov, využívaním existujúcich nástrojov a prioritizáciou kľúčových experimentov.
 
-6 – Rozdiel medzi simuláciou a reálnym hardvérom. Výsledky simulácie nemusia presne zodpovedať správaniu modelov na konkrétnom mikrokontroléri. Preto budú jasne zdokumentované predpoklady simulačného prostredia a výsledky nebudú prezentované ako merania na fyzickom zariadení.
+6 – Rozdiel medzi simuláciou a reálnym hardvérom (P: stredná, D: nízky). Výsledky simulácie nemusia presne zodpovedať správaniu modelov na konkrétnom mikrokontroléri. Preto budú jasne zdokumentované predpoklady simulačného prostredia a výsledky nebudú prezentované ako merania na fyzickom zariadení. Ako doplnková kontrola poslúžia vývojové dosky s mikrokontrolérmi uvedené v zozname prístrojov.
+
+7 – Odchod člena riešiteľského kolektívu (P: stredná, D: stredný). Študenti môžu počas trojročného projektu ukončiť štúdium alebo zmeniť pracovisko. Riziko zmierni spoločný repozitár s dokumentáciou, vzájomná zastupiteľnosť členov tímu (časť 1.10) a možnosť zapojiť do riešenia ďalšieho študenta, napríklad v rámci záverečnej práce.
 
 \subsection*{3.4 Adekvátnosť navrhnutého rozpočtu}
 
@@ -428,7 +522,7 @@ Softvérová infraštruktúra bude založená na jazyku Python a bude zahŕňať
 
 Pri experimentálnom vyhodnocovaní sa budú využívať verejne dostupné datasety NASA IMS, MIMII a ToyADMOS. Ich použitie umožní realizáciu reprodukovateľných experimentov bez potreby rozsiahleho fyzického merania na priemyselných strojoch.
 
-Existujúca a plánovaná výpočtová infraštruktúra poskytne podmienky na riešenie hlavných cieľov projektu. Konkrétne dostupné hardvérové vybavenie a rozsah jeho využitia budú spresnené podľa možností pracoviska.
+Existujúca a plánovaná výpočtová infraštruktúra poskytne podmienky na riešenie hlavných cieľov projektu. V súlade so zoznamom prístrojov (časť VV-D) sa využije výpočtová pracovná stanica s grafickým akcelerátorom na trénovanie a porovnávanie modelov a na kvantizáciu, dátové úložisko na uchovávanie datasetov, natrénovaných modelov a výsledkov experimentov a vývojové dosky s mikrokontrolérmi na doplnkové overenie nasaditeľnosti modelov. Hlavné vyhodnotenie prebieha v emulačnom prostredí, a preto projekt nevyžaduje priemyselné stroje ani špeciálne meracie pracovisko.
 
 Personálnu infraštruktúru tvorí zodpovedný riešiteľ doc. Ing. Ján Lang, PhD., ktorý má skúsenosti s vedením výskumných projektov, a traja študenti FIIT STU (pozri časť 1.10). Pracovisko zároveň poskytuje administratívnu a projektovú podporu pri riadení a finančnom vyúčtovaní projektu.
 
