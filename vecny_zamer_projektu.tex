@@ -3,7 +3,7 @@
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern} % vektorové písmo (ostré aj pri priblížení PDF)
+\usepackage{lmodern} % vektorove pismo (ostre aj pri priblizeni PDF)
 \usepackage[slovak,english]{babel}
 \usepackage{geometry}
 \usepackage{array}
@@ -14,9 +14,10 @@
 \usepackage{setspace}
 \usepackage{ragged2e}
 \usepackage{graphicx}
-\usepackage[hidelinks]{hyperref} % klikateľné odkazy na zdroje a obrázky (bez farebných rámčekov)
+\graphicspath{{obrazky/}} % obrazky sa najdu v priecinku obrazky/ aj vedla .tex suboru
+\usepackage[hidelinks]{hyperref} % klikatelne odkazy na zdroje a obrazky (bez farebnych ramcekov)
 
-% odkaz na zdroj zo zoznamu "Použitá literatúra" (číslo sa doplní automaticky)
+% odkaz na zdroj zo zoznamu "Pouzita literatura" (cislo sa doplni automaticky)
 \newcommand{\zdroj}[1]{[\ref{#1}]}
 
 \geometry{
@@ -144,7 +145,7 @@ Navrhované riešenie bude využívať modely detekcie anomálií optimalizovan�
 
 \begin{figure}[htb]
 \centering
-\includegraphics[width=0.92\textwidth]{obrazky/architektura.pdf}
+\includegraphics[width=0.92\textwidth]{architektura.pdf}
 \caption{Architektúra systému SOUND-EDGE.}
 \label{f:architektura}
 \end{figure}
@@ -297,7 +298,7 @@ Do projektu SOUND-EDGE budú zapojení traja študenti vo veku do 35 rokov, ktor
 
 \subsection*{Použitá literatúra}
 
-% Zoznam je usporiadaný podľa prvého výskytu odkazu v texte; čísla sa dopĺňajú automaticky cez \label/\zdroj.
+% Zoznam je usporiadany podla prveho vyskytu odkazu v texte; cisla sa doplnaju automaticky cez \label/\zdroj.
 {\sloppy
 \begin{enumerate}[label={[\arabic*]}, ref={\arabic*}, leftmargin=2.2em, itemsep=4pt, topsep=2pt]
 \item\label{r:serradilla} Serradilla, O., Zugasti, E., Rodriguez, J., Zurutuza, U. (2022). Deep Learning Models for Predictive Maintenance: A Survey, Comparison, Challenges and Prospects. Applied Intelligence, 52(10), 10934–10964. DOI: 10.1007/s10489-021-03004-y.

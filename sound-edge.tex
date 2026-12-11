@@ -1,17 +1,18 @@
-% Metódy inžinierskej práce
+% Metody inzinierskej prace
 
 \documentclass[10pt,twoside,slovak,a4paper]{article}
 
 \usepackage[slovak]{babel}
 %\usepackage[T1]{fontenc}
-\usepackage[IL2]{fontenc} % lepšia sadzba písmena Ľ než v T1
+\usepackage[IL2]{fontenc} % lepsia sadzba pismena L nez v T1
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern} % vektorové písmo (ostré aj pri priblížení PDF)
+\usepackage{lmodern} % vektorove pismo (ostre aj pri priblizeni PDF)
 \usepackage{graphicx}
-\usepackage{url} % príkaz \url na formátovanie URL
-\usepackage{booktabs} % krajšie tabuľky
-\usepackage{tabularx} % tabuľky so zalamovaním textu v stĺpcoch
-\usepackage{hyperref} % odkazy v texte budú aktívne
+\graphicspath{{obrazky/}} % obrazky sa najdu v priecinku obrazky/ aj vedla .tex suboru
+\usepackage{url} % prikaz \url na formatovanie URL
+\usepackage{booktabs} % krajsie tabulky
+\usepackage{tabularx} % tabulky so zalamovanim textu v stlpcoch
+\usepackage{hyperref} % odkazy v texte budu aktivne
 
 \usepackage{cite}
 
@@ -151,7 +152,7 @@ Navrhovaná architektúra (obr.~\ref{f:architektura}) má tri vrstvy. Senzory (a
 
 \begin{figure}[tbh]
 \centering
-\includegraphics[width=\textwidth]{obrazky/architektura.pdf}
+\includegraphics[width=\textwidth]{architektura.pdf}
 \caption{Architektúra systému SOUND-EDGE (diagram vytvorený v nástroji UMLet).}
 \label{f:architektura}
 \end{figure}
